@@ -23,6 +23,7 @@
  *   languages, its name never translated.
  * Modified 2026-11-06 (Manager Board example): the Manager Board ships all
  *   twelve languages.
+ * Modified 2026-12-17 (Agent Room looks): room-looks is checked too.
  *
  * Last updated by: Tilefold
  */
@@ -45,6 +46,7 @@ const EXAMPLES = [
   "pipeline-board",
   "prompt-polish",
   "quiz",
+  "room-looks",
   "screensaver-themes",
   "service-status",
   "shell-tips",

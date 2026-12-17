@@ -8,6 +8,10 @@
  * Types for the functions behind the `tilefold-tile` command, for build
  * scripts written in TypeScript.
  *
+ * Modified 2026-12-17 (Agent Room looks): types for the look checks and the preview.
+ *
+ * Last updated by: Tilefold
+ *
  * @module @tilefold/tile-tools
  */
 
@@ -82,8 +86,96 @@ export declare function watch(options?: {
   log?: Logger;
 }): Promise<{ code: number; stop: () => Promise<void> }>;
 
-/** `validate`: checks an existing `main.js`. Returns an exit code. */
+/**
+ * `validate`: checks an existing `main.js`, and the Agent Room looks a tile
+ * offers (a tile with looks and no code needs no `main.js`). Returns an exit code.
+ */
 export declare function validate(options?: { folder?: string; log?: Logger }): number;
+
+/** Where `preview` writes when no `out` is given, in the tile's folder. */
+export declare const PREVIEW_OUTPUT: string;
+
+/** `preview`: writes a page showing the tile's room looks (never inside room/). Returns an exit code. */
+export declare function preview(options?: { folder?: string; out?: string; log?: Logger }): number;
+
+/** The permission a tile needs to offer Agent Room looks. */
+export declare const ROOM_TEMPLATE_PERMISSION: "room.template";
+/** The template format Tilefold reads. */
+export declare const LOOK_FORMAT: 1;
+/** What Tilefold reads from a tile's `room/` folder, and how much. */
+export declare const LOOK_LIMITS: Readonly<{
+  templates: number;
+  files: number;
+  fileBytes: number;
+  totalBytes: number;
+  depth: number;
+  templateChars: number;
+  svgElements: number;
+  filterSteps: number;
+  uses: number;
+  nesting: number;
+}>;
+/** The pieces a look may draw. */
+export declare const PART_KEYS: readonly [
+  "desk",
+  "chair",
+  "plant",
+  "lamp",
+  "sofa",
+  "table",
+  "counter",
+];
+/** The figure's poses a look may draw. */
+export declare const POSE_KEYS: readonly ["typing", "hand", "seated", "resting"];
+/** An agent's own colors a figure may use as `slot:<name>`. */
+export declare const AGENT_SLOTS: readonly string[];
+/** The room's color slots a palette may set and a picture may use as `slot:<name>`. */
+export declare const ROOM_SLOTS: readonly string[];
+/** The SVG elements Tilefold keeps in a look's pictures. */
+export declare const SVG_ELEMENTS: readonly string[];
+/** The SVG attributes Tilefold keeps (lowercase). */
+export declare const SVG_ATTRIBUTES: readonly string[];
+
+/** A look a tile declares in tile.json. */
+export interface DeclaredLook {
+  id: string;
+  title: string;
+  path: string;
+}
+
+/** A look as Tilefold will read it. */
+export interface CheckedLook extends DeclaredLook {
+  palettes: { night: Record<string, string>; day: Record<string, string> };
+  pictures: { name: string; file: string; svg: string }[];
+}
+
+/** Everything Tilefold will make of a tile's looks. */
+export interface LooksResult {
+  /** What keeps the tile, or a look, from loading. */
+  problems: string[];
+  /** What Tilefold will leave out. */
+  notes: string[];
+  looks: CheckedLook[];
+}
+
+/** The looks tile.json declares, checked as Tilefold checks them. */
+export declare function declaredLooks(manifest: unknown): {
+  looks: DeclaredLook[];
+  problems: string[];
+};
+/** The files Tilefold will read from `room/` (never through a link), and what it won't. */
+export declare function readRoomFiles(root: string): {
+  files: Map<string, string>;
+  refused: string[];
+};
+/** A file a template names, kept inside `room/`, or null. */
+export declare function resolveLookFile(dir: string, name: unknown): string | null;
+/** Whether Tilefold refuses an SVG outright, and what it will leave out of it. */
+export declare function scanSvg(text: string): { error: string | null; dropped: string[] };
+/** Everything Tilefold will make of the looks of the tile in `root`. */
+export declare function checkLooks(root: string): LooksResult;
+/** A preview page that runs nothing and loads nothing. */
+export declare function previewLooks(result: LooksResult, tileName: string): string;
 
 /** Runs the CLI with the arguments after the program name. Resolves to an exit code. */
 export declare function run(

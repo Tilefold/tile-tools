@@ -1,0 +1,18 @@
+{
+  "id": "example.room-looks",
+  "version": "0.1.0",
+  "name": "%tile-name%",
+  "description": "%tile-description%",
+  "icon": "palette",
+  "permissions": [
+    {
+      "room.template": "to offer two looks for the Agent Room: Paper Office and Greenhouse"
+    }
+  ],
+  "contributes": {
+    "roomTemplates": [
+      { "id": "paper", "title": "%look-paper%", "path": "room/looks/paper.json" },
+      { "id": "greenhouse", "title": "%look-greenhouse%", "path": "room/looks/greenhouse.json" }
+    ]
+  }
+}

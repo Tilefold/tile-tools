@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "palettes": {
+    "night": {
+      "floor-a": "#1d2a22",
+      "floor-b": "#141f19",
+      "wall": "#17241c",
+      "wall-a": "#1b2a21",
+      "wall-b": "#132018",
+      "sky-a": "#06140f",
+      "sky-b": "#123826",
+      "sky-c": "#2f5f45",
+      "rug": "#2b4a35",
+      "rug-in": "#34573f",
+      "wood-t": "#b08a5a",
+      "wood-l": "#8a6a44",
+      "wood-r": "#735837",
+      "sofa-l": "#3e6b4f",
+      "sofa-r": "#335a42",
+      "cushion": "#6aa07d",
+      "leaf": "#4fbf72",
+      "leaf-2": "#8fdc9f",
+      "lamp": "#ffd27a",
+      "pants": "#283a30",
+      "mug": "#e9f2ea"
+    },
+    "day": {
+      "floor-a": "#eef4e6",
+      "floor-b": "#dde9d2",
+      "wall": "#f5faef",
+      "wall-a": "#eef6e7",
+      "wall-b": "#e1edd8",
+      "sky-a": "#9fd8c2",
+      "sky-b": "#cfeedd",
+      "sky-c": "#fff6dc",
+      "rug": "#cfe3c2",
+      "rug-in": "#deecd3",
+      "wood-t": "#d9b98a",
+      "wood-l": "#bb9a6b",
+      "wood-r": "#a38456",
+      "sofa-l": "#7fb08f",
+      "sofa-r": "#6c9b7c",
+      "cushion": "#a8d1b4",
+      "leaf": "#3fa962",
+      "leaf-2": "#78c98c",
+      "lamp": "#ffc65a",
+      "pants": "#3d5a48",
+      "mug": "#ffffff"
+    }
+  },
+  "parts": {
+    "desk": {
+      "file": "greenhouse-desk.svg",
+      "anchor": [52.6, 62.6],
+      "scale": 1
+    },
+    "chair": {
+      "file": "greenhouse-chair.svg",
+      "anchor": [18, 38],
+      "scale": 1
+    },
+    "plant": {
+      "file": "greenhouse-plant.svg",
+      "anchor": [35.6, 77.2],
+      "scale": 1
+    },
+    "lamp": {
+      "file": "greenhouse-lamp.svg",
+      "anchor": [28, 98],
+      "scale": 1
+    },
+    "sofa": {
+      "file": "greenhouse-sofa.svg",
+      "anchor": [58.4, 65.2],
+      "scale": 1
+    },
+    "table": {
+      "file": "greenhouse-table.svg",
+      "anchor": [32.8, 34.4],
+      "scale": 1
+    },
+    "counter": {
+      "file": "greenhouse-counter.svg",
+      "anchor": [58.4, 59.8],
+      "scale": 1
+    }
+  },
+  "avatar": {
+    "poses": {
+      "typing": "fig/typing.svg",
+      "hand": "fig/hand.svg",
+      "seated": "fig/seated.svg",
+      "resting": "fig/resting.svg"
+    },
+    "anchor": [26, 96],
+    "scale": 1
+  }
+}

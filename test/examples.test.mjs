@@ -23,6 +23,9 @@
  * Modified 2026-11-06 (Manager Board example): the Manager Board is listed.
  * Modified 2026-11-18 (rail icons): a tile.json may name an `icon`, which
  *   must be one of the TileIcon names in lib/tf.d.ts.
+ * Modified 2026-12-17 (Agent Room looks): a tile with room looks and no
+ *   code (no src/, no main.js) is checked as a look tile instead: its
+ *   tile.json, its strings, and looks Tilefold reads with nothing left out.
  *
  * Last updated by: Tilefold
  */
@@ -32,6 +35,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bundleTile } from "../lib/bundle.mjs";
 import { bundlePage, PAGE_OUTPUT } from "../lib/page.mjs";
+import { checkLooks, PART_KEYS, POSE_KEYS, ROOM_TEMPLATE_PERMISSION } from "../lib/looks.mjs";
 import { checkMain } from "../lib/rules.mjs";
 
 const EXAMPLES = fileURLToPath(new URL("../examples/", import.meta.url));
@@ -44,10 +48,15 @@ const TILE_ICONS = (() => {
 })();
 // An example is a folder with a tile.json; anything else (a folder left
 // behind by another branch, say) isn't one.
-const folders = readdirSync(EXAMPLES, { withFileTypes: true })
+const all = readdirSync(EXAMPLES, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join(EXAMPLES, d.name, "tile.json")))
   .map((d) => d.name)
   .sort();
+// A look tile has no code at all: only tile.json, its strings and room/.
+const isLookTile = (name) =>
+  !existsSync(join(EXAMPLES, name, "src")) && !existsSync(join(EXAMPLES, name, "main.js"));
+const folders = all.filter((name) => !isLookTile(name));
+const lookTiles = all.filter(isLookTile);
 
 /** The `key = text` lines of an FTL file, by key. */
 function messages(folder) {
@@ -95,8 +104,57 @@ async function run(folder, tf) {
 
 afterEach(() => vi.useRealTimers());
 
+describe.each(lookTiles)("look tile %s", (folder) => {
+  const dir = join(EXAMPLES, folder);
+  const manifest = JSON.parse(readFileSync(join(dir, "tile.json"), "utf8"));
+
+  it("has a tile.json with looks, their permission and its reason, and nothing else", () => {
+    expect(manifest.id).toMatch(/^example\.[a-z][a-z0-9-]*$/);
+    const keys = Object.keys(manifest).filter((k) => k !== "icon");
+    expect(keys.sort()).toEqual([
+      "contributes",
+      "description",
+      "id",
+      "name",
+      "permissions",
+      "version",
+    ]);
+    if ("icon" in manifest) expect(TILE_ICONS).toContain(manifest.icon);
+    expect(manifest.permissions).toHaveLength(1);
+    const [[name, reason]] = Object.entries(manifest.permissions[0]);
+    expect(name).toBe(ROOM_TEMPLATE_PERMISSION);
+    expect(reason.length).toBeGreaterThan(10);
+  });
+
+  it("names itself and each look from its strings", () => {
+    const defined = messages(folder);
+    expect(defined.has("tile-name")).toBe(true);
+    expect(defined.has("tile-description")).toBe(true);
+    for (const look of manifest.contributes.roomTemplates) {
+      const key = /^%([a-z][\w-]*)%$/.exec(look.title)?.[1];
+      expect(key && defined.has(key), look.title).toBe(true);
+    }
+  });
+
+  it("offers looks Tilefold reads with nothing left out", () => {
+    const result = checkLooks(dir);
+    expect(result.problems).toEqual([]);
+    expect(result.notes).toEqual([]);
+    expect(result.looks.map((l) => l.id)).toEqual(
+      manifest.contributes.roomTemplates.map((t) => t.id),
+    );
+    for (const look of result.looks) {
+      // Every piece and every pose, in both night and day colors.
+      expect(look.pictures.length).toBe(PART_KEYS.length + POSE_KEYS.length);
+      expect(Object.keys(look.palettes.night).length).toBeGreaterThan(5);
+      expect(Object.keys(look.palettes.day).length).toBeGreaterThan(5);
+    }
+  });
+});
+
 describe("examples", () => {
   it("are there", () => {
+    expect(lookTiles).toEqual(["room-looks"]);
     expect(folders).toEqual([
       "agent-pack",
       "break-timer",
