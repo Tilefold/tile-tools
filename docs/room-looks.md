@@ -77,6 +77,48 @@ Each picture is an SVG file with a `viewBox`. Tilefold reads it **without trusti
 
 The room is drawn in a 2:1 isometric projection: a floor point (x, y) at height z is at `((x − y) × 32, (x + y) × 16 − z)` on screen. Pieces drawn with the same projection line up with the floor grid; the example's pictures were made that way.
 
+## Live looks: animation and 3D
+
+A look can also **move**. A live look is a script that draws the whole room on a canvas, with its own animation, or in 3D with Three.js. The **Studio 3D** example (`examples/room-3d`) is one.
+
+```json
+"permissions": [
+  { "room.liveLook": "to draw the Agent Room in 3D" },
+  { "room.template": "to offer a still look, drawn when the 3D one can't be" }
+],
+"contributes": {
+  "roomTemplates": [{ "id": "still", "title": "Studio (still)", "path": "room/still/paper.json" }],
+  "roomLiveLooks": [
+    { "id": "studio-3d", "title": "Studio 3D", "main": "room/live/studio-3d.js", "fallback": "still" }
+  ]
+}
+```
+
+- `room.liveLook` is rated **some risk**: your code runs. So a tile that asks for it may ask for **nothing else** but `room.template`, and declare no keys or sign-ins (`auth`). Tilefold refuses to load one that does.
+- `main` is the script, a `.js` file inside `room/` (at most 2 MiB; 4 MiB of scripts in all). `fallback` names one of your still looks, drawn when the live one can't be.
+
+**Where it runs.** Tilefold runs the script in a worker of its own, after taking away every way out: no network, no loading other scripts, no other workers, no storage. No `tf` either. The script gets a `room`:
+
+```js
+export default (room) => {
+  room.onStart(({ canvas, width, height, scale, camera, prefs, scene }) => {
+    // canvas: an OffscreenCanvas; draw with "2d" or WebGL.
+  });
+  room.onScene((scene) => {}); // the room changed
+  room.onFrame(({ time, dt, scene }) => {}); // draw one frame
+  room.onResize(({ width, height, scale, camera }) => {});
+  // room.project(x, y, height) → { x, y } canvas pixels, as Tilefold projects the room.
+};
+```
+
+**What it is told.** `scene.agents` lists each agent by a **random id** (new every time the room opens), with its desk (`seat`), where it stands (`at`), its scale (`k`), pose (`typing`, `hand`, `seated`, `resting`), state (`working`, `waiting`, `done`, `idle`), its own `colors` (`agent`, `skin`, `hair`), and whether Highlight dims (`faded`) or lights (`lit`) it. `scene.spaces` are the glass spaces (`x`, `y`, `w`, `d`, `color`), and `scene.events` say when one agent talks to another (`{ type: "talk", from, to }`). It is never told names, tabs, machines, models or what anyone said. `prefs` has `reduceMotion` and `theme` (`night` or `day`).
+
+**Line up with Tilefold.** Tilefold draws every name, bubble, badge and button over your canvas, where its own projection puts each agent. Draw with `room.project`, or, in 3D, use the room's projection as your camera: the example builds Three.js's projection matrix from `camera` so its figures stand exactly under Tilefold's names.
+
+**Rules Tilefold keeps.** It asks for one frame at a time, at most 60 a second (30 when the room is narrow), and none while the window is hidden. It stops your look, and draws your still look instead, when it isn't ready within 3 seconds, leaves a frame undrawn for 2 seconds (6 for the first, while a 3D look compiles its shaders), sends more than 400 messages a second, throws, or loses its drawing context twice; the reason goes to your tile's **Log**. It never starts it when the user's system asks for less motion.
+
+**Build it.** Write the script in `room-src/`, mirroring `room/` (`room-src/live/studio-3d.js` → `room/live/studio-3d.js`), and `npx @tilefold/tile-tools build` bundles it with the npm packages it imports, such as `three`. A tile with only looks needs no `src/` and no `main.js`.
+
 ## 4. Check and preview
 
 ```sh

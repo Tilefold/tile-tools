@@ -38,7 +38,7 @@ Only `id` and `version` are required. Any field not listed here makes the tile f
 | `description` | no | One or two sentences (at most 200 characters) |
 | `permissions` | no | What the tile may reach outside its sandbox (below). A tile that asks for nothing can still register commands, settings and listeners, translate, show notices, log, keep its own storage and record its activity |
 | `auth` | no | API keys and sign-ins the tile needs (below) |
-| `contributes` | no | Things Tilefold reads from the tile's files instead of its code. The one kind today is `roomTemplates`: looks for the Agent Room (Tilefold 0.1.70), see [Agent Room looks](room-looks.md) |
+| `contributes` | no | Things Tilefold reads from the tile's files instead of its code. Two kinds today: `roomTemplates` (still looks for the Agent Room) and `roomLiveLooks` (live, animated looks), both from Tilefold 0.1.70; see [Agent Room looks](room-looks.md) |
 | `$schema` | no | Ignored by Tilefold, so your editor can point at a JSON schema |
 
 **Translated name and description.** Write `"%tile-name%"` and Tilefold shows the `tile-name` message from the tile's `locales/<lang>/tile.ftl` in the user's language. Any message key works between the `%` signs.
@@ -72,6 +72,7 @@ Each entry is either a plain string, `"window.curtain"`, or a one-key object wit
 | `fs.choose` | Ask the user for a folder (Tilefold's folder dialog, or a folder field in the tile's panel); the folder they give is then reachable like a pane's folder (`tf.fs.chooseFolder`, a panel row's `input`; Tilefold 0.1.25) | medium |
 | `window.panel` | Show a panel docked beside the panes, drawn by Tilefold from rows (`tf.panel`; Tilefold 0.1.9) | low |
 | `browser` | Open web pages, local ones included, in a browser window Tilefold draws; the tile steers it but can't read it (`tf.browser`; Tilefold 0.1.11) | high |
+| `room.liveLook` | Draw a live, animated Agent Room look (`contributes.roomLiveLooks`; Tilefold 0.1.70): its script runs walled off, with a canvas and agents' positions under random ids only, and no network. A tile asking for it may ask for nothing else but `room.template`, and no `auth` | medium |
 | `room.template` | Offer looks for the Agent Room: pictures and colors in `room/` that Tilefold rebuilds and draws itself (`contributes.roomTemplates`; Tilefold 0.1.70). Needs at least one look, and looks need it | low |
 | `screensaver.theme` | Draw themes for Tilefold's screensaver (`tf.screensaver`; Tilefold 0.1.12). A tile asking for it may ask for nothing else: no other permission, no `auth` | low |
 

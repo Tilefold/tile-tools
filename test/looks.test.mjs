@@ -12,7 +12,10 @@
  * capped in size, count and depth); templates (format, palettes, pieces,
  * poses, files inside room/); what Tilefold will leave out of a picture;
  * the validate and preview commands; and a preview page that runs nothing,
- * loads nothing and shows the tile's text only escaped.
+ * loads nothing and shows the tile's text only escaped. Live looks: their
+ * permission held with nothing else but room.template, scripts inside
+ * room/ with their own size limit, the script's shape, fallbacks, and
+ * `build` bundling them from room-src/ with no main.js needed.
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,6 +27,8 @@ import {
   cleanName,
   declaredLooks,
   escapeHtml,
+  LIVE_LOOK_LIMITS,
+  LIVE_LOOK_PERMISSION,
   LOOK_LIMITS,
   previewLooks,
   readRoomFiles,
@@ -87,7 +92,11 @@ describe("looks in tile.json", () => {
         contributes: { roomTemplates: [{ id: "a", title: "A", path: "room/a.json" }] },
       }),
     );
-    expect(d).toEqual({ looks: [{ id: "a", title: "A", path: "room/a.json" }], problems: [] });
+    expect(d).toEqual({
+      looks: [{ id: "a", title: "A", path: "room/a.json" }],
+      live: [],
+      problems: [],
+    });
   });
 
   it("needs the permission for looks, and a look for the permission", () => {
@@ -139,14 +148,15 @@ describe("reading room/", () => {
     const root = tile({
       "room/a.json": "{}",
       "room/b.svg": SVG,
-      "room/c.js": "alert(1)",
+      "room/c.js": "export default () => {};",
+      "room/d.sh": "rm -rf /",
       "room/.hidden.svg": SVG,
       "room/x/y/z.svg": SVG,
       "room/x/y/z/deep.svg": SVG,
     });
     writeFileSync(join(root, "room", "bad name.svg"), SVG);
     const { files, refused } = readRoomFiles(root);
-    expect([...files.keys()]).toEqual(["room/a.json", "room/b.svg", "room/x/y/z.svg"]);
+    expect([...files.keys()]).toEqual(["room/a.json", "room/b.svg", "room/c.js", "room/x/y/z.svg"]);
     expect(refused.join("\n")).toMatch(/deeper than Tilefold reads/);
   });
 
@@ -349,5 +359,84 @@ describe("validate", () => {
     expect(lines.error.join()).toMatch(/is missing/);
     expect(await run(["validate", tile({}, { id: "dave.x", version: "1.0.0" })], { log })).toBe(1);
     expect(lines.error.join()).toMatch(/main\.js is missing/);
+  });
+});
+
+describe("live looks", () => {
+  const liveManifest = (
+    extra = {},
+    permissions = [{ [LIVE_LOOK_PERMISSION]: "to draw the room live" }],
+  ) => ({
+    id: "dave.live",
+    version: "1.0.0",
+    permissions,
+    contributes: {
+      roomLiveLooks: [{ id: "live", title: "Live", main: "room/live/look.js", ...extra }],
+    },
+  });
+
+  it("are read with their permission, which may hold nothing else but room.template", () => {
+    expect(declaredLooks(liveManifest()).problems).toEqual([]);
+    expect(declaredLooks(liveManifest({}, [])).problems.join()).toMatch(/need the "room.liveLook"/);
+    expect(
+      declaredLooks(liveManifest({}, [LIVE_LOOK_PERMISSION, "pane.list"])).problems.join(),
+    ).toMatch(/may ask for no other permission/);
+    expect(
+      declaredLooks({ ...liveManifest(), auth: { key: { hosts: ["a.example"] } } }).problems.join(),
+    ).toMatch(/no key or sign-in/);
+  });
+
+  it.each([
+    ["a script outside room/", { main: "main.js" }],
+    ["a script going up", { main: "room/../main.js" }],
+    ["not a script", { main: "room/look.svg" }],
+    ["a fallback the tile doesn't have", { fallback: "nope" }],
+  ])("refuses a live look with %s", (_why, extra) => {
+    expect(declaredLooks(liveManifest(extra)).problems.length).toBeGreaterThan(0);
+  });
+
+  it("checks the script's shape, and reads scripts up to their own limit", () => {
+    const good = tile({ "room/live/look.js": "export default (room) => {};" }, liveManifest());
+    expect(checkLooks(good).problems).toEqual([]);
+    expect(checkLooks(good).live.map((l) => l.id)).toEqual(["live"]);
+    const bad = tile(
+      { "room/live/look.js": 'import * as T from "three";\nexport default () => {};' },
+      liveManifest(),
+    );
+    expect(checkLooks(bad).problems.join()).toMatch(/room\/live\/look\.js still has an `import`/);
+    const big = tile(
+      {
+        "room/live/look.js": `export default () => {};//${"x".repeat(LIVE_LOOK_LIMITS.codeBytes)}`,
+      },
+      liveManifest(),
+    );
+    expect(readRoomFiles(big).refused.join()).toMatch(/look\.js is larger/);
+    // A script may be larger than a picture may be.
+    const roomy = tile(
+      {
+        "room/live/look.js": `export default () => {};//${"x".repeat(LOOK_LIMITS.fileBytes + 10)}`,
+      },
+      liveManifest(),
+    );
+    expect(checkLooks(roomy).problems).toEqual([]);
+  });
+
+  it("are built from room-src/ into room/, with no main.js for a tile without code", async () => {
+    const root = tile(
+      {
+        "room-src/live/look.js": 'import { x } from "./part.js";\nexport default () => x;',
+        "room-src/live/part.js": "export const x = 1;",
+      },
+      liveManifest(),
+    );
+    const { log, lines } = logger();
+    expect(await run(["build", root], { log })).toBe(0);
+    expect(readFileSync(join(root, "room/live/look.js"), "utf8")).toMatch(
+      /export default|as default/,
+    );
+    expect(lines.info.join()).toMatch(/built room\/live\/look\.js/);
+    expect(await run(["build", root, "--check"], { log })).toBe(0);
+    expect(await run(["validate", root], { log })).toBe(0);
+    expect(lines.info.join()).toMatch(/1 live room look/);
   });
 });
