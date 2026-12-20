@@ -121,6 +121,15 @@ describe("format 2 looks", () => {
     expect(notes).toMatch(/"cake" is not a prop/);
   });
 
+  it("says legs and arms set too far apart are kept within twice their picture", () => {
+    const notes = check({
+      format: 2,
+      avatar: { rig: { ...RIG, apart: 900, armsApart: -900 } },
+    }).notes.join("\n");
+    expect(notes).toMatch(/rig\.apart is kept within twice its picture's size \(20\)/);
+    expect(notes).toMatch(/rig\.armsApart is kept within/);
+  });
+
   it("caps rig and prop pictures, and the whole look", () => {
     const big = many(RIG_ELEMENTS + 1);
     const notes = check(

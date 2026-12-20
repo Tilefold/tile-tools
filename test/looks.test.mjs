@@ -201,7 +201,7 @@ describe("files a template names", () => {
 
 describe("what Tilefold leaves out of a picture", () => {
   it("keeps plain shapes and colors", () => {
-    expect(scanSvg(SVG)).toEqual({ error: null, dropped: [], elements: 1 });
+    expect(scanSvg(SVG)).toEqual({ error: null, dropped: [], elements: 1, size: 10 });
   });
 
   it("lists scripts, text, links, handlers, styles and foreign colors", () => {
