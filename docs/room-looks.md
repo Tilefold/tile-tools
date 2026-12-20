@@ -94,6 +94,8 @@ With `"format": 2` a template can also say how its figures walk, sit on the sofa
 
 The **Paper Office** look in `examples/room-looks` uses all of these; **Greenhouse** stays format 1.
 
+Tilefold 0.1.69 and earlier read only format 1: they leave a format 2 look out of the list (your tile's **Log** says why) and still show the tile's other looks. Use format 2 only when you need its fields, and to reach people who haven't updated, ship a format 1 look in the same tile too, as `examples/room-looks` does.
+
 ## 3. Draw the pictures
 
 Each picture is an SVG file with a `viewBox`. Tilefold reads it **without trusting it**: it parses the file and rebuilds it from a fixed list of what it allows, leaving everything else out.
