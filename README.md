@@ -237,7 +237,7 @@ MIT. Tile Tools, its documentation and its examples are open source so tile auth
 
 ## Test cases (TCs)
 
-Run with `npm test` (2534 tests in 134 files, all passing on 2026-12-19).
+Run with `npm test` (2534 tests in 134 files, all passing on 2026-12-20).
 
 | Area | Covers |
 |---|---|
@@ -346,4 +346,4 @@ Each example also covers:
 
 Copyright (c) 2026 Tilefold
 All rights reserved.
-Last updated: 2026-12-19 by Tilefold
+Last updated: 2026-12-20 by Tilefold
