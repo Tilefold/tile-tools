@@ -271,6 +271,31 @@ describe("checking a tile's looks", () => {
     expect(notes).toMatch(/fig\.svg: Tilefold will leave out <script>/);
   });
 
+  it("reads the whole building's lobby parts and hub colors, still checking them", () => {
+    const root = tile({
+      ...template({
+        palettes: { night: { "hub-sky": "#112233", "hub-rail": "url(x)", "hub-evil": "#000" } },
+        parts: {
+          reception: { file: "desk.svg", anchor: [5, 9], scale: 1.3 },
+          "lobby-sofa": { file: "desk.svg" },
+          "lobby-table": { file: "../../x.svg" },
+          "lobby-fountain": { file: "desk.svg" },
+        },
+      }),
+      "room/paper/desk.svg": SVG.replace('fill="slot:wood-t"', 'fill="slot:hub-lobby"'),
+    });
+    const r = checkLooks(root);
+    expect(r.problems).toEqual([]);
+    expect(r.looks[0].palettes.night).toEqual({ "hub-sky": "#112233" });
+    expect(r.looks[0].pictures.map((p) => p.name)).toEqual(["reception", "lobby-sofa"]);
+    const notes = r.notes.join("\n");
+    expect(notes).toMatch(/palettes\.night\.hub-rail: colors are/);
+    expect(notes).toMatch(/"hub-evil" is not a room color/);
+    expect(notes).toMatch(/lobby-table: the file must be an \.svg inside room\//);
+    expect(notes).toMatch(/"lobby-fountain" is not a piece/);
+    expect(notes).not.toMatch(/slot:hub-lobby/);
+  });
+
   it("reports a template that can't be read", () => {
     expect(checkLooks(tile({ "room/paper/template.json": "nope" })).problems.join()).toMatch(
       /not valid JSON/,

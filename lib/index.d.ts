@@ -9,6 +9,7 @@
  * scripts written in TypeScript.
  *
  * Modified 2026-12-17 (Agent Room looks): types for the look checks and the preview.
+ * Modified 2026-12-20 (the whole building's lobby): the lobby's parts.
  *
  * Last updated by: Tilefold
  *
@@ -124,6 +125,9 @@ export declare const PART_KEYS: readonly [
   "sofa",
   "table",
   "counter",
+  "reception",
+  "lobby-sofa",
+  "lobby-table",
 ];
 /** The figure's poses a look may draw. */
 export declare const POSE_KEYS: readonly ["typing", "hand", "seated", "resting"];
