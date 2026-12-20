@@ -2,7 +2,7 @@
 
 Everything you need to write Tilefold tiles: the `tilefold-tile` bundler, types for the `tf` API, complete documentation and example tiles to start from.
 
-![Node](https://img.shields.io/badge/node-%E2%89%A522-339933) ![esbuild](https://img.shields.io/badge/esbuild-0.28-ffcf00) ![Tests](https://img.shields.io/badge/vitest-2435%20passing-6e9f18) ![Examples](https://img.shields.io/badge/examples-25-8b6cff) ![Locales](https://img.shields.io/badge/example%20locales-12-4c8bf5) ![License](https://img.shields.io/badge/license-MIT-blue) ![npm](https://img.shields.io/badge/npm-%40tilefold%2Ftile--tools-CB3837)
+![Node](https://img.shields.io/badge/node-%E2%89%A522-339933) ![esbuild](https://img.shields.io/badge/esbuild-0.28-ffcf00) ![Tests](https://img.shields.io/badge/vitest-2534%20passing-6e9f18) ![Examples](https://img.shields.io/badge/examples-27-8b6cff) ![Locales](https://img.shields.io/badge/example%20locales-12-4c8bf5) ![License](https://img.shields.io/badge/license-MIT-blue) ![npm](https://img.shields.io/badge/npm-%40tilefold%2Ftile--tools-CB3837)
 
 ## Contents
 
@@ -125,6 +125,7 @@ The rules that matter most: register commands, settings and listeners at the top
 | [Asking Claude](docs/ai.md) | Questions to Claude with the user's key and confirmation |
 | [Buttons in the agent input box](docs/input-actions.md) | A button where the user writes to an agent: reading what they wrote on a click, and offering new text they can undo |
 | [Screensaver themes](docs/screensaver-themes.md) | Themes for Tilefold's screensaver, drawn on a canvas, from a tile that asks for nothing else |
+| [Agent Room looks](docs/room-looks.md) | Looks for Tilefold's Agent Room: pictures and colors checked and drawn by Tilefold (format 2: figures that walk with their own steps, sit on the sofa, hold a mug), and live looks with their own animation or 3D, walled off, that can follow walks |
 | [Games AI agents can play](docs/agent-games.md) | Letting an agent in a pane play a tile's game: the two commands, waiting, turn-based, rounds and real-time games |
 | [Boards AI agents draw on](docs/agent-boards.md) | Letting an agent explain by drawing: exact places for content and shapes, steps, the user's questions, data never code |
 | [Live tiles with other people](docs/room-relay.md) | The room relay's protocol, a page's side of it, and running your own relay |
@@ -135,12 +136,13 @@ The rules that matter most: register commands, settings and listeners at the top
 
 | Command | What it does |
 |---|---|
-| `tilefold-tile build [folder]` | Bundles the entry and everything it imports into `folder/main.js` (default: the current folder, which must contain `tile.json`) |
+| `tilefold-tile build [folder]` | Bundles the entry and everything it imports into `folder/main.js` (default: the current folder, which must contain `tile.json`), and each live Agent Room look from `room-src/` into `room/`. A tile with only looks builds no `main.js` |
 | `build --watch` | Rebuilds on every save until Ctrl+C; a failed rebuild keeps the last good `main.js`. Then click **Reload tiles** in Tilefold |
 | `build --check` | Writes nothing; exits 1 if `main.js` (or `page/main.js`) is not a fresh build of its sources. Meant for CI |
 | `build --minify` | Smaller output. Readable output is the default, so people reviewing a tile can follow it |
 | `build --entry lib/start.ts` | A different entry file, relative to the tile folder |
-| `tilefold-tile validate [folder]` | Checks an existing `main.js` (hand-written or built) against Tilefold's rules |
+| `tilefold-tile validate [folder]` | Checks an existing `main.js` (hand-written or built) against Tilefold's rules, and the tile's Agent Room looks: what Tilefold will read, accept and leave out. A tile with looks and no code needs no `main.js` |
+| `tilefold-tile preview [folder] [--out file.html]` | Writes a page showing the tile's Agent Room looks and colors (`room-preview.html` by default). It holds no script and loads nothing |
 | `tilefold-tile help`, `--version` | Usage and version |
 
 Exit codes: 0 success, 1 a build or check failed, 2 bad arguments.
@@ -235,13 +237,14 @@ MIT. Tile Tools, its documentation and its examples are open source so tile auth
 
 ## Test cases (TCs)
 
-Run with `npm test` (2435 tests in 132 files, all passing on 2026-11-18).
+Run with `npm test` (2534 tests in 134 files, all passing on 2026-12-19).
 
 | Area | Covers |
 |---|---|
 | Rules | One default export, named exports and imports refused, size limit |
 | Bundling | Entry choice, local imports, npm packages, TypeScript, tree-shaking, the notice on top, export rewriting, errors with their place, minify, page scripts |
-| Commands and CLI | build, `--watch`, `--check`, validate, help, version, bad arguments and exit codes |
+| Commands and CLI | build, `--watch`, `--check`, validate, preview, help, version, bad arguments and exit codes |
+| Room looks | Looks and their permission in `tile.json`, each needing the other; live looks and their permission, held with nothing else but `room.template`, scripts' shape, size and fallbacks, built from `room-src/`; ids, titles and paths inside `room/`; what is read from `room/` (JSON and SVG only, never through a link, size, count and depth limits); templates, palettes, pieces and poses; what Tilefold leaves out of a picture (scripts, text, links, handlers, styles, foreign colors); doctypes, entities and missing view boxes refused; a preview page with no script, nothing loaded, pictures only as images and every text escaped; `preview` never writing inside `room/` |
 | Examples | The checks every example shares, plus each example's own behavior, against the fake host (listed under Example tiles below) |
 | Room relay | Rooms, codes and names; joining in any case; messages to the others only; full rooms, wrong apps, unknown codes and malformed frames; one room per connection; seats freed on leave and close; the frame allowance and size limit; rooms expiring after a day unused; `authorize` and the token in the address; an activity log without names, codes or messages; WebSocket frames at every length, the RFC 6455 handshake, split messages, unmasked frames refused, the heartbeat closing silent clients, wrong paths and origins turned away, `/health`; the command's options; and a whole Gomoku game between two boards over a real relay, one board leaving and coming back mid-game |
 | Fake host | The fake Tilefold behaves like the real one for settings, commands with an agent's input and their results, strings, storage, overlays, panels (per tab too), pages, browsers (several pages per tile), screensaver themes, sounds, network, keys, AI, folders and file changes, the agent input box's buttons (a click, masked keys put back, `changed`, `expired`, `gone` and `stopped`), and a tile's own helper agent |
@@ -251,7 +254,7 @@ Run with `npm test` (2435 tests in 132 files, all passing on 2026-11-18).
 
 ### Example tiles
 
-Every example:
+Every example with code:
 
 - ships a fresh build
 - has a valid `tile.json` (permissions with reasons, no secrets)
@@ -259,6 +262,8 @@ Every example:
 - registers up front with command ids
 - has its own default shortcuts
 - does what it promises, against the fake host
+
+The look tiles (`room-looks` and `room-3d`, no main.js) each have a valid `tile.json` with its permission and reason, names itself and each look from its strings in every language, and offer looks Tilefold reads with nothing left out: every piece and pose, night and day colors, and Paper Office's format 2 walking rig, sofa pose and props; a live look's script is a fresh build of `room-src/`, within Tilefold's limit.
 
 Each example also covers:
 
@@ -341,4 +346,4 @@ Each example also covers:
 
 Copyright (c) 2026 Tilefold
 All rights reserved.
-Last updated: 2026-11-18 by Tilefold
+Last updated: 2026-12-19 by Tilefold

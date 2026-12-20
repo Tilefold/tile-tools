@@ -39,6 +39,8 @@ body:
         - "Example: pipeline-board"
         - "Example: prompt-polish"
         - "Example: quiz"
+        - "Example: room-3d"
+        - "Example: room-looks"
         - "Example: screensaver-themes"
         - "Example: service-status"
         - "Example: shell-tips"

@@ -3,3 +3,4 @@ package-lock.json
 *.md
 examples/*/main.js
 examples/*/page/main.js
+examples/*/room/**/*.js

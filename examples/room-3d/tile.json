@@ -1,0 +1,26 @@
+{
+  "id": "example.room-3d",
+  "version": "0.1.0",
+  "name": "%tile-name%",
+  "description": "%tile-description%",
+  "icon": "palette",
+  "permissions": [
+    {
+      "room.liveLook": "to draw the Agent Room in 3D, walled off, with only a canvas and where the agents stand"
+    },
+    {
+      "room.template": "to offer a still look, drawn when the 3D one can't be"
+    }
+  ],
+  "contributes": {
+    "roomTemplates": [{ "id": "still", "title": "%look-still%", "path": "room/still/paper.json" }],
+    "roomLiveLooks": [
+      {
+        "id": "studio-3d",
+        "title": "%look-3d%",
+        "main": "room/live/studio-3d.js",
+        "fallback": "still"
+      }
+    ]
+  }
+}

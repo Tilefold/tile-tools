@@ -1,0 +1,118 @@
+{
+  "format": 2,
+  "palettes": {
+    "night": {
+      "floor-a": "#2b2633",
+      "floor-b": "#1d1a24",
+      "wall": "#211d29",
+      "wall-a": "#26212f",
+      "wall-b": "#1c1924",
+      "rug": "#3a3046",
+      "rug-in": "#45395a",
+      "wood-t": "#c9a27a",
+      "wood-l": "#9a7856",
+      "wood-r": "#82654a",
+      "chair": "#3b3550",
+      "sofa-t": "#6d5a8f",
+      "sofa-l": "#54456f",
+      "sofa-r": "#46395e",
+      "cushion": "#8a76ad",
+      "leaf": "#5fae6e",
+      "leaf-2": "#7cc488",
+      "pants": "#2e2a3d",
+      "mug": "#f1ece2"
+    },
+    "day": {
+      "floor-a": "#f6efe2",
+      "floor-b": "#e9dcc5",
+      "wall": "#fdf8ef",
+      "wall-a": "#f8f1e5",
+      "wall-b": "#efe6d6",
+      "rug": "#eccfb0",
+      "rug-in": "#f3dfc6",
+      "wood-t": "#e2c398",
+      "wood-l": "#c4a075",
+      "wood-r": "#ad8b62",
+      "chair": "#4a4a5c",
+      "sofa-t": "#a3b7d6",
+      "sofa-l": "#8499bb",
+      "sofa-r": "#7085a8",
+      "cushion": "#c3d2ea",
+      "leaf": "#5fae6e",
+      "leaf-2": "#7cc488",
+      "pants": "#3c4360",
+      "mug": "#ffffff"
+    }
+  },
+  "parts": {
+    "desk": {
+      "file": "paper-desk.svg",
+      "anchor": [52.6, 69.0],
+      "scale": 1
+    },
+    "chair": {
+      "file": "paper-chair.svg",
+      "anchor": [19, 79],
+      "scale": 1
+    },
+    "plant": {
+      "file": "paper-plant.svg",
+      "anchor": [23, 62],
+      "scale": 1
+    },
+    "lamp": {
+      "file": "paper-lamp.svg",
+      "anchor": [26, 116],
+      "scale": 1
+    },
+    "sofa": {
+      "file": "paper-sofa.svg",
+      "anchor": [61.6, 68.0],
+      "scale": 1
+    },
+    "table": {
+      "file": "paper-table.svg",
+      "anchor": [36.0, 34.0],
+      "scale": 1
+    },
+    "counter": {
+      "file": "paper-counter.svg",
+      "anchor": [58.4, 76.0],
+      "scale": 1
+    }
+  },
+  "avatar": {
+    "poses": {
+      "typing": "fig/typing.svg",
+      "hand": "fig/hand.svg",
+      "seated": "fig/seated.svg",
+      "resting": "fig/rest.svg",
+      "lounging": "fig/sofa.svg"
+    },
+    "anchor": [26, 96],
+    "scale": 1,
+    "rig": {
+      "body": "fig/walk-body.svg",
+      "head": "fig/walk-head.svg",
+      "headBack": "fig/walk-back.svg",
+      "leg": "fig/walk-leg.svg",
+      "hip": [26, 56],
+      "apart": 9,
+      "arm": "fig/walk-arm.svg",
+      "shoulder": [26, 44],
+      "armsApart": 24
+    }
+  },
+  "props": {
+    "mug": {
+      "file": "paper-mug.svg",
+      "anchor": [5.5, 8],
+      "at": [12, -41]
+    },
+    "snack": {
+      "file": "paper-snack.svg",
+      "anchor": [6, 6],
+      "at": [-13, -34]
+    }
+  }
+}

@@ -16,6 +16,8 @@
  *
  * Modified 2026-10-26 (Quiz example): only folders with a tile.json count
  *   as examples.
+ * Modified 2026-12-17 (Agent Room looks): examples without code have no
+ *   shortcuts to compare.
  *
  * Last updated by: Tilefold
  */
@@ -220,6 +222,8 @@ describe("arcade kit", () => {
           d.isDirectory() &&
           // An example is a folder with a tile.json.
           existsSync(new URL(`../examples/${d.name}/tile.json`, import.meta.url)) &&
+          // A look tile has no code, so no shortcuts.
+          existsSync(new URL(`../examples/${d.name}/main.js`, import.meta.url)) &&
           !["orbit-guard", "brickfold", "girder-jump"].includes(d.name),
       )
       .map((d) => d.name);
