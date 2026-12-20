@@ -1,6 +1,6 @@
 # Studio 3D (example)
 
-A **live look** for Tilefold's **Agent Room**, drawn in 3D with Three.js: a lit floor and walls, a glass box for each space, a desk with a screen that glows while its agent works, and the agents as small figures in their own colors that type, raise a hand, rest and sway. When one agent talks to another, a light flies between them.
+A **live look** for Tilefold's **Agent Room**, drawn in 3D with Three.js: a lit floor and walls, a glass box for each space, a desk with a screen that glows while its agent works, and the agents as small figures in their own colors that type, raise a hand, rest and sway. When one agent talks to another, a light flies between them. It follows walks: when Tilefold walks an agent somewhere (to the lounge, the coffee counter, or over to talk), its figure walks there too, bobbing with each step.
 
 It also offers **Studio (still)**, a still look Tilefold draws when the 3D one can't run: when the system asks for less motion, or when the look is stopped for being too slow or failing.
 

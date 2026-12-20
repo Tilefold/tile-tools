@@ -54,6 +54,46 @@ The **Room Looks** example (`examples/room-looks`) offers two: a paper office an
 
 Unknown fields are ignored, so a newer template still loads.
 
+### Format 2: walking, the sofa and props
+
+With `"format": 2` a template can also say how its figures walk, sit on the sofa and hold a mug and a snack. Without these, Tilefold walks your figures in their `resting` picture (sliding, without steps), sits them on the sofa in it too, and gives them Glass Studio's mug and snack.
+
+```json
+{
+  "format": 2,
+  "avatar": {
+    "poses": { "typing": "fig/typing.svg", "resting": "fig/rest.svg", "lounging": "fig/sofa.svg" },
+    "anchor": [26, 96],
+    "rig": {
+      "body": "fig/walk-body.svg",
+      "head": "fig/walk-head.svg",
+      "headBack": "fig/walk-back.svg",
+      "leg": "fig/walk-leg.svg",
+      "hip": [26, 56],
+      "apart": 9,
+      "arm": "fig/walk-arm.svg",
+      "shoulder": [26, 44],
+      "armsApart": 24
+    }
+  },
+  "props": {
+    "mug": { "file": "mug.svg", "anchor": [5.5, 8], "at": [12, -41] },
+    "snack": { "file": "snack.svg", "anchor": [6, 6], "at": [-13, -34] }
+  }
+}
+```
+
+- **`avatar.poses.lounging`**: the figure sitting on the sofa, its legs over the edge. Its feet stand where the sofa seat's front is.
+- **`avatar.rig`**: the pieces Tilefold walks your figure with. Draw them **in the same coordinates as your pose pictures** (same `viewBox`, same place), as layers of one drawing: they share the avatar's `anchor` and `scale`.
+  - `body`: the figure without legs, arms or head. `head`: the head, facing the viewer. `headBack` (optional): the back of the head, shown while walking away.
+  - `leg`: **one** leg, hanging straight down, centered under the middle of the hips. `hip` is the point where it joins the body; `apart` is how far apart the two hips are. Tilefold draws the leg twice, half `apart` to each side, and turns each copy around its hip with each step.
+  - `arm` (optional): one arm, hanging straight down from `shoulder`, centered; `armsApart` is how far apart the shoulders are. Tilefold swings the two copies.
+  - The body, arms and head bob a little with each step, and the whole figure is mirrored when walking left. A rig without its body, head, leg or `hip` is left out (the figure then walks in its `resting` picture).
+- **`props`**: a `mug` and a `snack`, with their own `file`, `anchor` and `scale`. `at` is where the prop's anchor goes, in the room's figure units: the feet are at `0, 0` and a figure is about 90 tall, so `[12, -41]` is at the right hand of a standing figure. `sofaAt` is where it goes on the sofa (21 lower than `at` when left out). Tilefold shows the mug in the lounge, and moves it and the snack when an agent sips or snacks. Leave the mug out of your `resting` and `lounging` pictures when you give one here.
+- Rig and prop pictures are drawn again for every figure walking at once, so each keeps at most **1,500 elements**, and all of a look's pictures together at most **24,000**.
+
+The **Paper Office** look in `examples/room-looks` uses all of these; **Greenhouse** stays format 1.
+
 ## 3. Draw the pictures
 
 Each picture is an SVG file with a `viewBox`. Tilefold reads it **without trusting it**: it parses the file and rebuilds it from a fixed list of what it allows, leaving everything else out.
@@ -105,13 +145,16 @@ export default (room) => {
     // canvas: an OffscreenCanvas; draw with "2d" or WebGL.
   });
   room.onScene((scene) => {}); // the room changed
-  room.onFrame(({ time, dt, scene }) => {}); // draw one frame
+  room.onFrame(({ time, dt, scene, walkers }) => {}); // draw one frame
   room.onResize(({ width, height, scale, camera }) => {});
+  room.onWalkers((walkers) => {}); // optional: follow walks (below)
   // room.project(x, y, height) → { x, y } canvas pixels, as Tilefold projects the room.
 };
 ```
 
-**What it is told.** `scene.agents` lists each agent by a **random id** (new every time the room opens), with its desk (`seat`), where it stands (`at`), its scale (`k`), pose (`typing`, `hand`, `seated`, `resting`), state (`working`, `waiting`, `done`, `idle`), its own `colors` (`agent`, `skin`, `hair`), and whether Highlight dims (`faded`) or lights (`lit`) it. `scene.spaces` are the glass spaces (`x`, `y`, `w`, `d`, `color`), and `scene.events` say when one agent talks to another (`{ type: "talk", from, to }`). It is never told names, tabs, machines, models or what anyone said. `prefs` has `reduceMotion` and `theme` (`night` or `day`).
+**What it is told.** `scene.agents` lists each agent by a **random id** (new every time the room opens), with its desk (`seat`), where it stands (`at`), its scale (`k`), pose (`typing`, `hand`, `seated`, `resting`), state (`working`, `waiting`, `done`, `idle`), its own `colors` (`agent`, `skin`, `hair`), and whether Highlight dims (`faded`) or lights (`lit`) it. `scene.spaces` are the glass spaces (`x`, `y`, `w`, `d`, `color`), and `scene.events` say when one agent talks to another (`{ type: "talk", from, to }`). Each agent also says whether it sits on the sofa (`sofa`, its pose then `resting`) and what it is doing in the lounge just now (`act`: `sip`, `snack`, `stretch`, or `null`). It is never told names, tabs, machines, models or what anyone said. `prefs` has `reduceMotion` and `theme` (`night` or `day`).
+
+**Following walks.** Tilefold walks its agents: from their desk to the lounge, to the coffee counter, over to another agent to talk, in and out of the elevator. A live look that registers `room.onWalkers` (before it is ready) follows them: then, and only then, agents walk under your look, and before each frame you are told everyone on their way, by the same random ids: where they are now (`at`), which way they face on screen (`face`: 1 right, -1 left), whether they walk toward the back wall (`away`), how far through a step they are (`step`, 0 to 1), whether they stand still on the way (`standing`), whether they are leaving the floor into the elevator (`leaving`), and their scale (`k`). At most 64. Draw each listed agent there instead of at its `at` in the scene, which is where it is going. A look that doesn't register `onWalkers` shows everyone in place, as before.
 
 **Line up with Tilefold.** Tilefold draws every name, bubble, badge and button over your canvas, where its own projection puts each agent. Draw with `room.project`, or, in 3D, use the room's projection as your camera: the example builds Three.js's projection matrix from `camera` so its figures stand exactly under Tilefold's names.
 

@@ -1,6 +1,6 @@
 # Room Looks (example)
 
-Two looks for Tilefold's **Agent Room**, where every AI agent in a window is a small figure at a desk: **Paper Office**, a warm office of wood and paper, and **Greenhouse**, a bright room of potting benches, ferns and lanterns. Each look has night and day colors, its own desk, chair, plant, lamp, sofa, table and counter, and figures that wear each agent's own colors.
+Two looks for Tilefold's **Agent Room**, where every AI agent in a window is a small figure at a desk: **Paper Office**, a warm office of wood and paper, and **Greenhouse**, a bright room of potting benches, ferns and lanterns. Each look has night and day colors, its own desk, chair, plant, lamp, sofa, table and counter, and figures that wear each agent's own colors. Paper Office is a format 2 look: its figures walk with their own steps, sit on its sofa in their own pose, and hold its own mug and snack.
 
 This tile has no code. It is a `tile.json`, its strings in twelve languages, and the `room/` folder:
 
@@ -10,6 +10,11 @@ room/looks/greenhouse.json   the Greenhouse template
 room/looks/paper-*.svg       its pieces
 room/looks/greenhouse-*.svg  its pieces
 room/looks/fig/*.svg         the figures, one per pose, shared by both looks
+room/looks/fig/walk-*.svg    Paper Office's walking rig: body, head, back of the head, leg, arm
+room/looks/fig/rest.svg      Paper Office's resting figure (its mug is a prop)
+room/looks/fig/sofa.svg      Paper Office's figure on the sofa
+room/looks/paper-mug.svg     Paper Office's mug and snack
+room/looks/paper-snack.svg
 ```
 
 ## Try it

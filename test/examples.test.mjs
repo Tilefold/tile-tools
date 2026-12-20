@@ -160,8 +160,8 @@ describe.each(lookTiles)("look tile %s", (folder) => {
       (manifest.contributes.roomLiveLooks ?? []).map((t) => t.id),
     );
     for (const look of result.looks) {
-      // Every piece and every pose, in both night and day colors.
-      expect(look.pictures.length).toBe(PART_KEYS.length + POSE_KEYS.length);
+      // Every piece and every pose (format 2 adds the sofa, the rig and the props), in both night and day colors.
+      expect(look.pictures.length).toBeGreaterThanOrEqual(PART_KEYS.length + POSE_KEYS.length);
       expect(Object.keys(look.palettes.night).length).toBeGreaterThan(5);
       expect(Object.keys(look.palettes.day).length).toBeGreaterThan(5);
     }

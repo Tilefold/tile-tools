@@ -9,6 +9,8 @@
  * box for each space, a desk with a glowing screen for each agent, and the
  * agents as small figures that type, raise a hand, rest and sway, in their
  * own colors. When one agent talks to another, a light flies between them.
+ * It follows walks (room.onWalkers): an agent on its way somewhere walks
+ * there, bobbing with each step, as Tilefold walks it.
  *
  * It runs in Tilefold's walled-off worker: it gets a canvas, the room's
  * camera and a scene of random ids, places, poses and colors, never a name
@@ -155,6 +157,8 @@ export default function studio3d(room) {
   let lights = null;
   let palette = NIGHT;
   let seen = new Set();
+  /** Who is on their way now, by id (from room.onWalkers). */
+  let walking = new Map();
   const flights = [];
   const people = new Map();
 
@@ -291,13 +295,30 @@ export default function studio3d(room) {
     camera = roomCamera(cam, width, height);
   });
 
+  // Following walks: Tilefold walks the agents, and tells us where they are each frame.
+  room.onWalkers((walkers) => {
+    walking = new Map(walkers.filter((w) => !w.leaving).map((w) => [w.id, w]));
+  });
+
   room.onFrame(({ time }) => {
     if (!renderer) return;
     const t = time / 1000;
-    for (const p of people.values()) {
+    for (const [id, p] of people) {
       const a = p.agent;
       const arm = p.fig.userData.arm;
       p.desk.userData.screen.emissiveIntensity = a.state === "working" ? 0.9 : 0.15;
+      const w = walking.get(id);
+      if (w) {
+        // On its way: where Tilefold says, bobbing with each step, its arm swinging.
+        const swing = w.standing ? 0 : Math.sin(w.step * Math.PI * 2);
+        p.fig.position.set(w.at[0], w.standing ? 0 : Math.abs(swing) * 1.5, w.at[1]);
+        p.fig.rotation.y = 0;
+        arm.rotation.z = swing * 0.4;
+        arm.position.y = 46;
+        continue;
+      }
+      p.fig.position.x = a.at[0];
+      p.fig.position.z = a.at[1];
       // Typing bobs, a raised hand waves, resting sways; the rest stand still.
       p.fig.position.y =
         a.pose === "typing"

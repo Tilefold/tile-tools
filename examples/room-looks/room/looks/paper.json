@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "palettes": {
     "night": {
       "floor-a": "#2b2633",
@@ -86,9 +86,33 @@
       "typing": "fig/typing.svg",
       "hand": "fig/hand.svg",
       "seated": "fig/seated.svg",
-      "resting": "fig/resting.svg"
+      "resting": "fig/rest.svg",
+      "lounging": "fig/sofa.svg"
     },
     "anchor": [26, 96],
-    "scale": 1
+    "scale": 1,
+    "rig": {
+      "body": "fig/walk-body.svg",
+      "head": "fig/walk-head.svg",
+      "headBack": "fig/walk-back.svg",
+      "leg": "fig/walk-leg.svg",
+      "hip": [26, 56],
+      "apart": 9,
+      "arm": "fig/walk-arm.svg",
+      "shoulder": [26, 44],
+      "armsApart": 24
+    }
+  },
+  "props": {
+    "mug": {
+      "file": "paper-mug.svg",
+      "anchor": [5.5, 8],
+      "at": [12, -41]
+    },
+    "snack": {
+      "file": "paper-snack.svg",
+      "anchor": [6, 6],
+      "at": [-13, -34]
+    }
   }
 }

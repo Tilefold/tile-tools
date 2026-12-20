@@ -2,7 +2,7 @@
 
 Everything you need to write Tilefold tiles: the `tilefold-tile` bundler, types for the `tf` API, complete documentation and example tiles to start from.
 
-![Node](https://img.shields.io/badge/node-%E2%89%A522-339933) ![esbuild](https://img.shields.io/badge/esbuild-0.28-ffcf00) ![Tests](https://img.shields.io/badge/vitest-2524%20passing-6e9f18) ![Examples](https://img.shields.io/badge/examples-27-8b6cff) ![Locales](https://img.shields.io/badge/example%20locales-12-4c8bf5) ![License](https://img.shields.io/badge/license-MIT-blue) ![npm](https://img.shields.io/badge/npm-%40tilefold%2Ftile--tools-CB3837)
+![Node](https://img.shields.io/badge/node-%E2%89%A522-339933) ![esbuild](https://img.shields.io/badge/esbuild-0.28-ffcf00) ![Tests](https://img.shields.io/badge/vitest-2533%20passing-6e9f18) ![Examples](https://img.shields.io/badge/examples-27-8b6cff) ![Locales](https://img.shields.io/badge/example%20locales-12-4c8bf5) ![License](https://img.shields.io/badge/license-MIT-blue) ![npm](https://img.shields.io/badge/npm-%40tilefold%2Ftile--tools-CB3837)
 
 ## Contents
 
@@ -125,7 +125,7 @@ The rules that matter most: register commands, settings and listeners at the top
 | [Asking Claude](docs/ai.md) | Questions to Claude with the user's key and confirmation |
 | [Buttons in the agent input box](docs/input-actions.md) | A button where the user writes to an agent: reading what they wrote on a click, and offering new text they can undo |
 | [Screensaver themes](docs/screensaver-themes.md) | Themes for Tilefold's screensaver, drawn on a canvas, from a tile that asks for nothing else |
-| [Agent Room looks](docs/room-looks.md) | Looks for Tilefold's Agent Room: pictures and colors checked and drawn by Tilefold, and live looks with their own animation or 3D, walled off |
+| [Agent Room looks](docs/room-looks.md) | Looks for Tilefold's Agent Room: pictures and colors checked and drawn by Tilefold (format 2: figures that walk with their own steps, sit on the sofa, hold a mug), and live looks with their own animation or 3D, walled off, that can follow walks |
 | [Games AI agents can play](docs/agent-games.md) | Letting an agent in a pane play a tile's game: the two commands, waiting, turn-based, rounds and real-time games |
 | [Boards AI agents draw on](docs/agent-boards.md) | Letting an agent explain by drawing: exact places for content and shapes, steps, the user's questions, data never code |
 | [Live tiles with other people](docs/room-relay.md) | The room relay's protocol, a page's side of it, and running your own relay |
@@ -237,7 +237,7 @@ MIT. Tile Tools, its documentation and its examples are open source so tile auth
 
 ## Test cases (TCs)
 
-Run with `npm test` (2524 tests in 133 files, all passing on 2026-12-17).
+Run with `npm test` (2533 tests in 134 files, all passing on 2026-12-19).
 
 | Area | Covers |
 |---|---|
@@ -263,7 +263,7 @@ Every example with code:
 - has its own default shortcuts
 - does what it promises, against the fake host
 
-The look tiles (`room-looks` and `room-3d`, no main.js) each have a valid `tile.json` with its permission and reason, names itself and each look from its strings in every language, and offer looks Tilefold reads with nothing left out: every piece and pose, night and day colors; a live look's script is a fresh build of `room-src/`, within Tilefold's limit.
+The look tiles (`room-looks` and `room-3d`, no main.js) each have a valid `tile.json` with its permission and reason, names itself and each look from its strings in every language, and offer looks Tilefold reads with nothing left out: every piece and pose, night and day colors, and Paper Office's format 2 walking rig, sofa pose and props; a live look's script is a fresh build of `room-src/`, within Tilefold's limit.
 
 Each example also covers:
 
@@ -346,4 +346,4 @@ Each example also covers:
 
 Copyright (c) 2026 Tilefold
 All rights reserved.
-Last updated: 2026-12-17 by Tilefold
+Last updated: 2026-12-19 by Tilefold

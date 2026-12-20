@@ -9,6 +9,8 @@
  * box for each space, a desk with a glowing screen for each agent, and the
  * agents as small figures that type, raise a hand, rest and sway, in their
  * own colors. When one agent talks to another, a light flies between them.
+ * It follows walks (room.onWalkers): an agent on its way somewhere walks
+ * there, bobbing with each step, as Tilefold walks it.
  *
  * It runs in Tilefold's walled-off worker: it gets a canvas, the room's
  * camera and a scene of random ids, places, poses and colors, never a name
@@ -19761,6 +19763,7 @@ function studio3d(room) {
   let lights = null;
   let palette = NIGHT;
   let seen = /* @__PURE__ */ new Set();
+  let walking = /* @__PURE__ */ new Map();
   const flights = [];
   const people = /* @__PURE__ */ new Map();
   let builtFor = "";
@@ -19884,13 +19887,27 @@ function studio3d(room) {
     renderer.setSize(width, height, false);
     camera = roomCamera(cam, width, height);
   });
+  room.onWalkers((walkers) => {
+    walking = new Map(walkers.filter((w) => !w.leaving).map((w) => [w.id, w]));
+  });
   room.onFrame(({ time }) => {
     if (!renderer) return;
     const t = time / 1e3;
-    for (const p of people.values()) {
+    for (const [id, p] of people) {
       const a = p.agent;
       const arm = p.fig.userData.arm;
       p.desk.userData.screen.emissiveIntensity = a.state === "working" ? 0.9 : 0.15;
+      const w = walking.get(id);
+      if (w) {
+        const swing = w.standing ? 0 : Math.sin(w.step * Math.PI * 2);
+        p.fig.position.set(w.at[0], w.standing ? 0 : Math.abs(swing) * 1.5, w.at[1]);
+        p.fig.rotation.y = 0;
+        arm.rotation.z = swing * 0.4;
+        arm.position.y = 46;
+        continue;
+      }
+      p.fig.position.x = a.at[0];
+      p.fig.position.z = a.at[1];
       p.fig.position.y = a.pose === "typing" ? Math.abs(Math.sin(t * 9)) * 1.2 : a.pose === "hand" ? Math.abs(Math.sin(t * 4)) * 3 : 0;
       p.fig.rotation.y = a.pose === "resting" ? Math.sin(t * 1.5) * 0.25 : 0;
       arm.rotation.z = a.pose === "hand" ? -2.6 + Math.sin(t * 6) * 0.3 : 0;
