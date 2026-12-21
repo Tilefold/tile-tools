@@ -10,6 +10,9 @@
  *
  * Modified 2026-12-17 (Agent Room looks): types for the look checks and the preview.
  * Modified 2026-12-20 (the whole building's lobby): the lobby's parts.
+ * Modified 2026-12-21 (types that match): format 2 (LOOK_FORMAT 2,
+ *   LOOK_FORMATS, POSE_KEYS_2, PROP_KEYS, RIG_ELEMENTS, LOOK_ELEMENTS) and
+ *   the live looks' permission and limits, which the package exports.
  *
  * Last updated by: Tilefold
  *
@@ -101,8 +104,26 @@ export declare function preview(options?: { folder?: string; out?: string; log?:
 
 /** The permission a tile needs to offer Agent Room looks. */
 export declare const ROOM_TEMPLATE_PERMISSION: "room.template";
-/** The template format Tilefold reads. */
-export declare const LOOK_FORMAT: 1;
+/** The newest template format Tilefold reads. */
+export declare const LOOK_FORMAT: 2;
+/** Every template format Tilefold reads. */
+export declare const LOOK_FORMATS: readonly number[];
+/** The poses a format 2 look may draw: format 1's and the sofa's. */
+export declare const POSE_KEYS_2: readonly ["typing", "hand", "seated", "resting", "lounging"];
+/** The props a format 2 look may draw for a figure. */
+export declare const PROP_KEYS: readonly ["mug", "snack"];
+/** Most SVG elements in a format 2 look's walking rig. */
+export declare const RIG_ELEMENTS: number;
+/** Most SVG elements in one look, all its pictures together. */
+export declare const LOOK_ELEMENTS: number;
+/** The permission a tile needs to offer live looks (with nothing else but room.template). */
+export declare const LIVE_LOOK_PERMISSION: "room.liveLook";
+/** What Tilefold allows for live looks. */
+export declare const LIVE_LOOK_LIMITS: Readonly<{
+  looks: number;
+  codeBytes: number;
+  codeTotal: number;
+}>;
 /** What Tilefold reads from a tile's `room/` folder, and how much. */
 export declare const LOOK_LIMITS: Readonly<{
   templates: number;
