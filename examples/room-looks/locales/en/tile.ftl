@@ -2,9 +2,9 @@
 # Author: Tilefold
 # Released under the MIT License.
 #
-# Room Looks (example) — English strings.
+# Agent Room Looks (example) — English strings.
 
-tile-name = Room Looks (example)
+tile-name = Agent Room Looks (example)
 tile-description = Two looks for the Agent Room: a warm paper office and a greenhouse full of plants. Pick one with Look in the room's header.
 look-paper = Paper Office
 look-greenhouse = Greenhouse

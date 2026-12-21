@@ -1,6 +1,6 @@
-# Room Looks (example)
+# Agent Room Looks (example)
 
-Two looks for Tilefold's **Agent Room**, where every AI agent in a window is a small figure at a desk: **Paper Office**, a warm office of wood and paper, and **Greenhouse**, a bright room of potting benches, ferns and lanterns. Each look has night and day colors, its own desk, chair, plant, lamp, sofa, table and counter, and figures that wear each agent's own colors. Paper Office is a format 2 look: its figures walk with their own steps, sit on its sofa in their own pose, and hold its own mug and snack.
+Two looks for Tilefold's **Agent Room**, where every AI agent in a window is a small figure at a desk: **Paper Office**, a warm office of wood and paper, and **Greenhouse**, a bright room of potting benches, ferns and lanterns. Each look has night and day colors, its own desk, chair, plant, lamp, sofa, table and counter, and figures that wear each agent's own colors. Paper Office is a format 2 look: its figures walk with their own steps, sit on its sofa in their own pose, and hold its own mug and snack. Zoomed out to the whole building, around a lobby, Paper Office also draws the lobby with its own counter, sofas and table, in warm paper colors.
 
 This tile has no code. It is a `tile.json`, its strings in twelve languages, and the `room/` folder:
 

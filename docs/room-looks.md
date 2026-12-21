@@ -47,7 +47,7 @@ The **Room Looks** example (`examples/room-looks`) offers two: a paper office an
 ```
 
 - **`palettes`**: the room's colors at night (dark theme) and by day (light theme), by **color slot**. Colors are `#rgb`, `#rrggbb` or `#rrggbbaa`. A slot you leave out keeps Glass Studio's color. The slots are listed below.
-- **`parts`**: pictures that stand in for Glass Studio's pieces: `desk`, `chair`, `plant`, `lamp`, `sofa`, `table`, `counter`. A piece you leave out is Glass Studio's.
+- **`parts`**: pictures that stand in for Glass Studio's pieces: `desk`, `chair`, `plant`, `lamp`, `sofa`, `table`, `counter`, and for the whole building's lobby `reception`, `lobby-sofa` and `lobby-table`. A piece you leave out is Glass Studio's.
 - **`avatar`**: one picture of a person for each pose: `typing` (working), `hand` (waiting for the user), `seated` (idle at the desk) and `resting` (in the lounge).
 - **`anchor`** is the point in the picture, in its own `viewBox` units, that stands on the floor: a desk's and a chair's seat (where the person sits), the middle of the sofa, table and counter, a plant's pot, a lamp's base, a person's feet. **`scale`** is between 0.1 and 4 (1 when left out).
 - Files are named relative to the template and stay inside `room/`.
@@ -116,6 +116,9 @@ Each picture is an SVG file with a `viewBox`. Tilefold reads it **without trusti
 | `sofa-t`, `sofa-l`, `sofa-r`, `cushion`, `counter-t`, `counter-l`, `counter-r` | Lounge furniture |
 | `pot-l`, `pot-r`, `leaf`, `leaf-2`, `mug`, `lamp` | Plants, mugs and the lamp's light |
 | `display`, `display-edge`, `pants`, `shoe`, `eye`, `mouth` | The wall screen's frame, and people |
+| `hub-sky`, `hub-ink`, `hub-plate`, `hub-lobby`, `hub-lobby-side`, `hub-step`, `hub-step-side`, `hub-glass`, `hub-rail` | The whole building around a lobby: the sky, labels, the floors' plates, the lobby's floor and sides, stair treads and risers, the escalators' glass and handrails |
+
+**The whole building.** Zoomed out to the whole building, around a lobby, your look draws each floor's furniture and figures and the lobby's `reception` desk, two `lobby-sofa`s, its `lobby-table` and its plants (your `plant`), and its palette colors the building through the `hub-` slots. Where the floors sit and the shapes of the plates, stairs and escalators are always Tilefold's. The building draws the same pictures many times (a desk and a chair per agent on every floor), so it counts their elements and stops drawing your look, floor by floor, past 60,000; those floors show Glass Studio's pieces in your colors. Small pictures keep your look on every floor. Tilefold 0.1.71 and later draw the lobby's parts; earlier versions skip them, so a look with them still loads there.
 
 The room is drawn in a 2:1 isometric projection: a floor point (x, y) at height z is at `((x − y) × 32, (x + y) × 16 − z)` on screen. Pieces drawn with the same projection line up with the floor grid; the example's pictures were made that way.
 

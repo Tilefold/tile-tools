@@ -160,8 +160,10 @@ describe.each(lookTiles)("look tile %s", (folder) => {
       (manifest.contributes.roomLiveLooks ?? []).map((t) => t.id),
     );
     for (const look of result.looks) {
-      // Every piece and every pose (format 2 adds the sofa, the rig and the props), in both night and day colors.
-      expect(look.pictures.length).toBeGreaterThanOrEqual(PART_KEYS.length + POSE_KEYS.length);
+      // Every floor piece and every pose (format 2 adds the sofa, the rig and the props), in both
+      // night and day colors; the lobby's pieces are optional.
+      const floorParts = PART_KEYS.filter((k) => !LOBBY_PARTS.includes(k));
+      expect(look.pictures.length).toBeGreaterThanOrEqual(floorParts.length + POSE_KEYS.length);
       expect(Object.keys(look.palettes.night).length).toBeGreaterThan(5);
       expect(Object.keys(look.palettes.day).length).toBeGreaterThan(5);
     }
@@ -180,6 +182,9 @@ describe.each(lookTiles)("look tile %s", (folder) => {
     }
   });
 });
+
+/** The whole building's lobby pieces, which an example look may leave out. */
+const LOBBY_PARTS = ["reception", "lobby-sofa", "lobby-table"];
 
 describe("examples", () => {
   it("are there", () => {

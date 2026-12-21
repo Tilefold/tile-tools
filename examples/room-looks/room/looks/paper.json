@@ -20,7 +20,15 @@
       "leaf": "#5fae6e",
       "leaf-2": "#7cc488",
       "pants": "#2e2a3d",
-      "mug": "#f1ece2"
+      "mug": "#f1ece2",
+      "hub-sky": "#1a1722",
+      "hub-ink": "#f1ece2",
+      "hub-plate": "#3a3046",
+      "hub-lobby": "#6d5a8f",
+      "hub-lobby-side": "#54456f",
+      "hub-step": "#c9a27a",
+      "hub-step-side": "#9a7856",
+      "hub-rail": "#f1ece2"
     },
     "day": {
       "floor-a": "#f6efe2",
@@ -41,7 +49,15 @@
       "leaf": "#5fae6e",
       "leaf-2": "#7cc488",
       "pants": "#3c4360",
-      "mug": "#ffffff"
+      "mug": "#ffffff",
+      "hub-sky": "#f3ead9",
+      "hub-ink": "#4a3b2a",
+      "hub-plate": "#f6efe2",
+      "hub-lobby": "#e2c398",
+      "hub-lobby-side": "#c4a075",
+      "hub-step": "#fdf8ef",
+      "hub-step-side": "#e2c398",
+      "hub-rail": "#7a5a3a"
     }
   },
   "parts": {
@@ -79,6 +95,21 @@
       "file": "paper-counter.svg",
       "anchor": [58.4, 76.0],
       "scale": 1
+    },
+    "reception": {
+      "file": "paper-counter.svg",
+      "anchor": [58.4, 76.0],
+      "scale": 1.3
+    },
+    "lobby-sofa": {
+      "file": "paper-sofa.svg",
+      "anchor": [61.6, 68.0],
+      "scale": 1.3
+    },
+    "lobby-table": {
+      "file": "paper-table.svg",
+      "anchor": [36.0, 34.0],
+      "scale": 1.3
     }
   },
   "avatar": {
