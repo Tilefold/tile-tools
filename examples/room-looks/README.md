@@ -23,7 +23,7 @@ room/looks/paper-snack.svg
 2. Open the Agent Room: **Show or hide the Agent Room** in the command palette.
 3. Pick **Paper Office** or **Greenhouse** under **Look** in the room's header.
 
-Needs Tilefold 0.1.70 or later.
+Needs Tilefold 0.1.70 or later; the lobby in the whole building shows from Tilefold 0.1.71 (earlier versions skip it).
 
 ## Make your own
 
