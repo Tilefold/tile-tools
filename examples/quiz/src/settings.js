@@ -14,7 +14,8 @@
  *
  * Modified 2026-11-08 (one tab or every tab): "Show on" (`showOnSetting`).
  * Modified 2026-12-21 (tutor): "Who answers your questions" (`tutor`), the
- *   tutor agent (`tutorAgent`), and "Quiz: Show the tutor".
+ *   tutor agent (`tutorAgent`), and "Quiz: Show the tutor". Later the same
+ *   day: "Keep your questions and answers" (`tutorSave`).
  */
 import { APPEARANCES, appearanceOf } from "./appearance.js";
 import { CORNERS, cornerOf } from "./scene.js";
@@ -93,6 +94,12 @@ export function registerSettings(tf) {
   });
   tf.setting("tutor", "auto", tf.t("setting-tutor"), {
     choices: TUTOR_MODES.map((value) => ({ value, label: tf.t(TUTOR_KEYS[value]) })),
+  });
+  tf.setting("tutorSave", "on", tf.t("setting-tutor-save"), {
+    choices: [
+      { value: "on", label: tf.t("setting-tutor-save-on") },
+      { value: "off", label: tf.t("setting-tutor-save-off") },
+    ],
   });
   tf.setting("tutorAgent", "claude", tf.t("setting-tutor-agent-pick"), {
     choices: TUTOR_AGENTS.map((value) => ({ value, label: AGENT_NAMES[value] })),

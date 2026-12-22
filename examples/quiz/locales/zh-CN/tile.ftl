@@ -95,3 +95,17 @@ tutor-helper-typing = 你正在导师的标签页中输入，完成后再试。
 tutor-helper-not-started = 你的导师没有启动。运行“测验：显示导师”查看它的标签页。
 tutor-failed = 导师暂时无法回答，请稍后再试。
 ai-language = 简体中文
+
+# Saved tutor conversations.
+setting-tutor-save = 保存你的提问和回答
+setting-tutor-save-on = 是，随每道测验题保存
+setting-tutor-save-off = 否，只保留到下一题
+tutor-clear = 清除
+tutor-restore = 恢复
+tutor-clear-all = 全部清除
+tutor-restore-all = 恢复
+tutor-review = 你的提问
+tutor-review-title = 你的提问 · { $quiz }
+tutor-review-question = 第 { $n } 题：{ $question }
+tutor-review-empty = 这个测验没有保存的提问。
+tutor-review-back = 返回

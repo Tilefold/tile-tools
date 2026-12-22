@@ -159,6 +159,7 @@ describe("the card's view", () => {
       done: true,
       score: 'quiz-score:{"score":2,"total":2}',
       again: "quiz-again",
+      review: null,
     });
   });
 

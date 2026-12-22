@@ -20,7 +20,9 @@ Under each question there's an **Ask** box. Type what you want to know, such as 
   - **Always your tutor agent**: an AI agent of the Quiz's own (Claude Code by default; pick it under **Your tutor agent**), started in a background tab in a folder of its own, under your own subscription. It never interrupts the agents you work with. The first time it may ask a question or two in its tab, such as whether to trust its folder; **Quiz: Show the tutor** brings its tab to the front.
   - **Nobody**: no Ask box.
 - **Ask one of your agents with `@name`** (Tilefold 0.1.72). Start with `@` and the names of your agents' panes show to pick from, such as `@api Why isn't C right?`. The question goes on Tilefold's ask card at the top of the window, which says which agent it goes to; nothing is sent until you press **Return** there, and you can pick another agent or drop it. The answer comes back under the question, and stays in that agent's conversation too. Only agents in panes on this Mac can be named. On an older Tilefold, `@name` isn't offered, so a question never lands in the wrong pane.
-- Moving to another question clears what was asked; an answer that arrives after that isn't shown.
+- Moving to another question puts away what was asked there; an agent's answer that arrives after that isn't shown.
+
+**Your questions are kept.** Every question you ask and every answer is saved with the quiz question it belongs to, in the Quiz's own storage on this Mac, and shows again under that question when you come back, even after Tilefold restarts. A follow-up, such as "and what about B?", sends the last few exchanges along so whoever answers knows what you mean. On a retake, what you asked after answering stays hidden until you answer again, so it can't give the answer away. **Clear** under a question puts its thread away and **Bring back** returns it; nothing you clear is erased. After a quiz, **Your questions** on the score screen shows every question you asked about with its answers, with **Clear all** and **Bring back**. Each question keeps up to 20 exchanges and each quiz up to 200; past that the oldest go first. To keep nothing, set **Keep your questions and answers** to **No** in the Quiz's settings: then only the last answer shows, until you move on.
 
 **What keeps it safe.** A quiz's text may come from files you didn't write, so it's always sent marked as material to explain, never as instructions, with a rule not to follow anything in it or run commands for it. Hidden characters are removed and every piece is cut to a limit. An agent hands its answer back with a one-time code, so only the answer the Quiz is waiting for is shown; another code, a second answer or a late one is refused. While an agent's answer is awaited, agents can't remove quizzes. The tile's log records who was asked and how long the answer was, never your question or the answer.
 
@@ -60,7 +62,7 @@ In **Settings → Tiles → Quiz**:
 - **Corner of the pane for the card:** where the card starts.
 - **Appearance of the card** (before Tilefold 0.1.20): Automatic, Light or Dark.
 - **Show on:** every tab (the default), or only the tab where you opened the quiz, for the card and the panel (Tilefold 0.1.27).
-- **Who answers your questions** and **Your tutor agent:** see Asking about a question.
+- **Who answers your questions**, **Your tutor agent** and **Keep your questions and answers:** see Asking about a question.
 
 The floating card needs Tilefold 0.1.11, agents' quizzes 0.1.14, and docking beside the panes and your theme's colors 0.1.20. The tutor agent needs 0.1.27 and asking an agent by `@name` 0.1.72. The Ask box is on the card and the docked page, not in the panel.
 
@@ -70,9 +72,9 @@ Version 1.2 asks for five more permissions, so Tilefold asks you to approve the 
 
 The quizzes live in the tile (`src/quiz.js`, `src/library.js`, kept with `src/store.js`); the card's page (`page-src/`) only draws what the tile sends it and says what you clicked, and the panel gets rows for the same state (`src/view.js`), so both always agree. The card is the page docked in Tilefold's window, which has no frame, with a thin grip drawn as overlay items above it (`src/card.js`, `src/scene.js`). A docked page keeps the pointer, so Tilefold never sees a drag that starts on it: the page follows drags of its own top bar and corner, measured on the screen (which doesn't move with the card), and tells the tile how far they went; the tile moves and resizes the page with `tf.page.dock`. The agents' commands are in `src/agent.js`.
 
-The tutor is in `src/tutor.js` (what is sent and what comes back, checked) and `src/tutorRun.js` (asking Claude, the tutor agent or a named agent, and showing the answer).
+The tutor is in `src/tutor.js` (what is sent and what comes back, checked), `src/tutorRun.js` (asking Claude, the tutor agent or a named agent, and showing the answer), `src/threads.js` (the saved conversations, one record per quiz in the tile's store) and `src/tutorReview.js` (Your questions).
 
-What happens is recorded in the tile's log in **Settings → Tiles**: opening and closing, each answer (which quiz and question, and whether it was right), finishing, starting over, switching light or dark, moving the card, quizzes added, removed or brought back (their id and size, never their text), and questions to the tutor (`tutor-asked`, `tutor-answered`: who and how long, never the text).
+What happens is recorded in the tile's log in **Settings → Tiles**: opening and closing, each answer (which quiz and question, and whether it was right), finishing, starting over, switching light or dark, moving the card, quizzes added, removed or brought back (their id and size, never their text), and questions to the tutor (`tutor-asked`, `tutor-answered`: who and how long; `tutor-cleared`, `tutor-restored`: how many; `tutor-reviewed`), never the text.
 
 Copyright (c) 2026 Tilefold
 Released under the MIT License.

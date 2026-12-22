@@ -95,3 +95,17 @@ tutor-helper-typing = أنت تكتب في علامة تبويب معلّمك. �
 tutor-helper-not-started = لم يبدأ معلّمك. شغّل “الاختبار: إظهار المعلّم” لتنظر إلى علامة تبويبه.
 tutor-failed = تعذّر على المعلّم الإجابة الآن. حاول لاحقًا.
 ai-language = العربية
+
+# Saved tutor conversations.
+setting-tutor-save = الاحتفاظ بأسئلتك والإجابات
+setting-tutor-save-on = نعم، مع كل سؤال في الاختبار
+setting-tutor-save-off = لا، فقط حتى تنتقل
+tutor-clear = مسح
+tutor-restore = استعادة
+tutor-clear-all = مسح الكل
+tutor-restore-all = استعادة
+tutor-review = أسئلتك
+tutor-review-title = أسئلتك · { $quiz }
+tutor-review-question = السؤال { $n }: { $question }
+tutor-review-empty = لا توجد أسئلة محفوظة لهذا الاختبار.
+tutor-review-back = رجوع

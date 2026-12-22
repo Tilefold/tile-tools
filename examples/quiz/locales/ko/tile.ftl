@@ -95,3 +95,17 @@ tutor-helper-typing = 튜터 탭에서 입력 중입니다. 끝난 뒤 다시 �
 tutor-helper-not-started = 튜터가 시작되지 않았습니다. “퀴즈: 튜터 보기”로 탭을 확인하세요.
 tutor-failed = 튜터가 지금은 답하지 못했습니다. 나중에 다시 시도하세요.
 ai-language = 한국어
+
+# Saved tutor conversations.
+setting-tutor-save = 질문과 답변 저장
+setting-tutor-save-on = 예, 퀴즈 문제마다
+setting-tutor-save-off = 아니요, 다음으로 넘어갈 때까지만
+tutor-clear = 지우기
+tutor-restore = 되돌리기
+tutor-clear-all = 모두 지우기
+tutor-restore-all = 되돌리기
+tutor-review = 내 질문
+tutor-review-title = 내 질문 · { $quiz }
+tutor-review-question = 문제 { $n }: { $question }
+tutor-review-empty = 이 퀴즈에 저장된 질문이 없습니다.
+tutor-review-back = 뒤로

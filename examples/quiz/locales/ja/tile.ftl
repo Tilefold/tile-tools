@@ -95,3 +95,17 @@ tutor-helper-typing = チューターのタブで入力中です。終わって�
 tutor-helper-not-started = チューターが起動しませんでした。「クイズ: チューターを表示」でタブを確認してください。
 tutor-failed = チューターは今は回答できませんでした。後でもう一度お試しください。
 ai-language = 日本語
+
+# Saved tutor conversations.
+setting-tutor-save = 質問と回答を保存
+setting-tutor-save-on = する（クイズの問題ごと）
+setting-tutor-save-off = しない（次へ進むまで）
+tutor-clear = 消去
+tutor-restore = 元に戻す
+tutor-clear-all = すべて消去
+tutor-restore-all = 元に戻す
+tutor-review = あなたの質問
+tutor-review-title = あなたの質問 · { $quiz }
+tutor-review-question = 問題 { $n }: { $question }
+tutor-review-empty = このクイズに保存された質問はありません。
+tutor-review-back = 戻る

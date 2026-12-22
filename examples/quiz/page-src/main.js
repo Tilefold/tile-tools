@@ -30,7 +30,8 @@
  * Built into page/main.js with `npx @tilefold/tile-tools build`.
  *
  * Modified 2026-12-21 (tutor): the Ask box, its @name suggestions and the
- *   answer (`tutor-ask`, `tutor-names`).
+ *   answer (`tutor-ask`, `tutor-names`). Later the same day: the saved
+ *   thread with Clear / Bring back, and "Your questions" after a quiz.
  */
 import { keyAction } from "./keys.js";
 import { createDoubleTaps } from "./taps.js";
@@ -63,7 +64,7 @@ function el(tag, className, text) {
 
 /** Shows one of the card's screens: "list", "asking" or "done". */
 function screen(name) {
-  for (const id of ["list", "asking", "done"]) $(id).hidden = id !== name;
+  for (const id of ["list", "asking", "done", "reviewing"]) $(id).hidden = id !== name;
   $("back").hidden = name === "list";
 }
 
@@ -153,12 +154,50 @@ function drawTutor(t) {
   $("tutor-hint").textContent = t.hint || "";
   $("tutor-note").textContent = t.note || "";
   names = Array.isArray(t.names) ? t.names.filter((n) => typeof n === "string") : [];
-  const answered = !!t.answer;
-  $("tutor-reply").hidden = !answered && !t.asked;
+  $("tutor-thread").replaceChildren(...exchanges(t.thread));
+  // The question on its way, until its answer joins the thread.
+  $("tutor-asked").hidden = !t.asked;
   $("tutor-asked").textContent = t.asked || "";
-  $("tutor-from").textContent = answered ? t.from : "";
-  $("tutor-answer").textContent = answered ? t.answer : "";
+  link("tutor-clear", t.clear);
+  link("tutor-restore", t.restore);
   drawNames();
+}
+
+/** A button shown with `text`, hidden without. */
+function link(id, text) {
+  $(id).hidden = !text;
+  $(id).textContent = text || "";
+}
+
+/** Exchanges as blocks: what was asked, who answered, and the answer, all as text. */
+function exchanges(list) {
+  return (Array.isArray(list) ? list : []).map((x) => {
+    const block = el("div", "tutor-exchange");
+    block.append(
+      el("p", "tutor-asked", x.ask),
+      el("p", "tutor-from", x.from),
+      el("p", "tutor-answer", x.answer),
+    );
+    for (const p of block.children) p.dir = p.className === "tutor-from" ? "" : "auto";
+    return block;
+  });
+}
+
+/** Draws "Your questions": every question asked about, with its exchanges. */
+function drawReview(v) {
+  screen("reviewing");
+  $("progress").textContent = v.title;
+  $("review-items").replaceChildren(
+    ...(Array.isArray(v.items) ? v.items : []).map((item) => {
+      const section = el("section", "review-item");
+      section.append(el("h2", "review-question", item.question), ...exchanges(item.exchanges));
+      return section;
+    }),
+  );
+  $("review-empty").textContent = v.empty || "";
+  $("review-back").textContent = v.back;
+  link("review-clear", v.clearAll);
+  link("review-restore", v.restoreAll);
 }
 
 /** Sends what is in the box to the tutor, and empties it. */
@@ -176,11 +215,13 @@ function draw(v) {
   if (v.progress !== before) namesAsked = false;
   view = v;
   if (v.screen === "list") return drawList(v);
+  if (v.screen === "review") return drawReview(v);
   if (v.done) {
     screen("done");
     $("progress").textContent = v.title;
     $("score").textContent = v.score;
     $("again").textContent = v.again;
+    link("review", v.review);
     return;
   }
   drawQuestion(v);
@@ -291,6 +332,12 @@ document.querySelector("header").addEventListener("pointerup", (e) => {
 });
 follow($("resize"), "resize", ["dw", "dh"]);
 darkScheme.addEventListener("change", () => send({ type: "scheme", scheme: scheme() }));
+$("tutor-clear").addEventListener("click", () => send({ type: "tutor-clear" }));
+$("tutor-restore").addEventListener("click", () => send({ type: "tutor-restore" }));
+$("review").addEventListener("click", () => send({ type: "tutor-review" }));
+$("review-back").addEventListener("click", () => send({ type: "tutor-review-close" }));
+$("review-clear").addEventListener("click", () => send({ type: "tutor-clear-all" }));
+$("review-restore").addEventListener("click", () => send({ type: "tutor-restore-all" }));
 $("tutor").addEventListener("submit", (e) => {
   e.preventDefault();
   askTutor();

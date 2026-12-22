@@ -95,3 +95,17 @@ tutor-helper-typing = Вы печатаете во вкладке наставн
 tutor-helper-not-started = Наставник не запустился. Выполните «Викторина: показать наставника», чтобы посмотреть его вкладку.
 tutor-failed = Наставник сейчас не смог ответить. Попробуйте позже.
 ai-language = русский
+
+# Saved tutor conversations.
+setting-tutor-save = Сохранять ваши вопросы и ответы
+setting-tutor-save-on = Да, с каждым вопросом викторины
+setting-tutor-save-off = Нет, только до следующего вопроса
+tutor-clear = Очистить
+tutor-restore = Вернуть
+tutor-clear-all = Очистить всё
+tutor-restore-all = Вернуть
+tutor-review = Ваши вопросы
+tutor-review-title = Ваши вопросы · { $quiz }
+tutor-review-question = Вопрос { $n }: { $question }
+tutor-review-empty = Для этой викторины нет сохранённых вопросов.
+tutor-review-back = Назад

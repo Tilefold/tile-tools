@@ -8,7 +8,8 @@
   question at a time with its choices, whether the answer was right and
   why, and the score at the end. Under a question, an Ask box for the
   tutor (and @name for one of the user's agents). All text arrives from
-  the tile in the user's language; main.js is built from page-src/.
+  the tile in the user's language; main.js is built from page-src/. After
+  a quiz, "Your questions" reviews the saved tutor conversations.
 -->
 <html lang="en" data-theme="light">
   <head>
@@ -48,16 +49,27 @@
           <div id="tutor-names" class="tutor-names" role="listbox" hidden></div>
           <p id="tutor-hint" class="tutor-hint"></p>
           <p id="tutor-note" class="tutor-note" role="status" aria-live="polite"></p>
-          <div id="tutor-reply" class="tutor-reply" hidden>
-            <p id="tutor-asked" class="tutor-asked" dir="auto"></p>
-            <p id="tutor-from" class="tutor-from"></p>
-            <p id="tutor-answer" class="tutor-answer" dir="auto"></p>
+          <div id="tutor-thread" class="tutor-thread"></div>
+          <p id="tutor-asked" class="tutor-asked" dir="auto" hidden></p>
+          <div class="tutor-tools">
+            <button id="tutor-clear" class="link" type="button" hidden></button>
+            <button id="tutor-restore" class="link" type="button" hidden></button>
           </div>
         </form>
       </section>
       <section id="done" class="done" hidden>
         <p id="score" class="score" role="status" aria-live="polite"></p>
         <button id="again" class="primary" type="button"></button>
+        <button id="review" class="secondary" type="button" hidden></button>
+      </section>
+      <section id="reviewing" class="review" hidden>
+        <div id="review-items" class="review-items"></div>
+        <p id="review-empty" class="hint"></p>
+        <div class="review-tools">
+          <button id="review-back" class="primary" type="button"></button>
+          <button id="review-clear" class="link" type="button" hidden></button>
+          <button id="review-restore" class="link" type="button" hidden></button>
+        </div>
       </section>
       <div id="resize" class="resize" aria-hidden="true"></div>
     </main>

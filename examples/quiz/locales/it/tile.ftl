@@ -95,3 +95,17 @@ tutor-helper-typing = Stai scrivendo nella scheda del tuo tutor. Riprova quando 
 tutor-helper-not-started = Il tuo tutor non si è avviato. Esegui «Quiz: Mostra il tutor» per vedere la sua scheda.
 tutor-failed = Il tutor non è riuscito a rispondere ora. Riprova più tardi.
 ai-language = italiano
+
+# Saved tutor conversations.
+setting-tutor-save = Conserva le tue domande e risposte
+setting-tutor-save-on = Sì, con ogni domanda del quiz
+setting-tutor-save-off = No, solo finché non vai avanti
+tutor-clear = Cancella
+tutor-restore = Ripristina
+tutor-clear-all = Cancella tutto
+tutor-restore-all = Ripristina
+tutor-review = Le tue domande
+tutor-review-title = Le tue domande · { $quiz }
+tutor-review-question = Domanda { $n }: { $question }
+tutor-review-empty = Nessuna domanda salvata per questo quiz.
+tutor-review-back = Indietro

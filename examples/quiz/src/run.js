@@ -43,7 +43,8 @@
  *   `tutor-ask` and `tutor-names` go to it, another question resets it,
  *   agents hand answers back with `tutor-answer` and can't remove quizzes
  *   while one is awaited; "Quiz: Show the tutor". The page's setup message
- *   moved to setup.js.
+ *   moved to setup.js. Later the same day (saved conversations): the
+ *   review of every thread ("Your questions") shows in place of the quiz.
  */
 import { createAgentCommands, AGENT_COMMANDS } from "./agent.js";
 import { createCard } from "./card.js";
@@ -154,9 +155,11 @@ export function runQuiz(tf) {
       // "Show on" the tab where it was opened: the panel keeps to that tab too.
       await tf.panel.show({ ...content, perTab: showOnSetting(tf.settings) === "tab" });
     } else if (where) {
-      const view = quiz
-        ? cardView(state, quiz, tf.t, tutor.view())
-        : listCardView(visible(index), tf.t);
+      const view = tutor.reviewing()
+        ? tutor.reviewView()
+        : quiz
+          ? cardView(state, quiz, tf.t, tutor.view())
+          : listCardView(visible(index), tf.t);
       await post({ do: "show", view });
     }
   };

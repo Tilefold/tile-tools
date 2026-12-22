@@ -21,7 +21,9 @@
  *
  * Modified 2026-12-21 (tutor): a question's card view carries the tutor's
  *   view (`tutor`: the Ask box, how the question stands, the answer), or
- *   null where there's no Ask box.
+ *   null where there's no Ask box. Later the same day (saved
+ *   conversations): the score screen offers "Your questions" (`review`)
+ *   when the quiz has saved threads.
  */
 
 /** Letters put before the choices: A, B, C… */
@@ -74,6 +76,7 @@ export function cardView(state, quiz, t, tutor = null) {
       done: true,
       score: scoreLine(t, state),
       again: t("quiz-again"),
+      review: tutor && tutor.reviewLabel ? tutor.reviewLabel : null,
     };
   }
   const q = quiz.questions[state.index];

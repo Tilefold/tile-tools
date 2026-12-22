@@ -24,6 +24,10 @@
  * - An agent hands its answer back with the `tutor-answer` command and a
  *   one-time random id (`newRequestId`); `readTutorAnswer` takes only the
  *   id still awaited, as plain text within a limit.
+ *
+ * Modified 2026-12-21 (saved conversations): a follow-up carries the
+ *   thread's earlier exchanges (`earlier`), inside the markers with the
+ *   quiz text, as context to read, never as instructions.
  */
 
 /** Limits, in characters. */
@@ -154,9 +158,28 @@ export function tutorRules(answered, language) {
   ].join("\n");
 }
 
-/** The quiz material and the learner's question, as one message. */
-export const tutorMessage = (q, ask) =>
-  `<<<QUIZ\n${material(q)}\nQUIZ>>>\n\nThe learner asks: ${clean(ask, TUTOR_LIMITS.ask)}`;
+/** The earlier exchanges about this question, as lines of the material. */
+function earlierLines(earlier) {
+  if (!earlier || !earlier.length) return "";
+  const lines = earlier
+    .slice(-6)
+    .flatMap((e) => [
+      `Learner asked: ${clean(e.ask, TUTOR_LIMITS.ask)}`,
+      `Answer given: ${clean(e.answer, TUTOR_LIMITS.answer)}`,
+    ]);
+  return `\nEarlier in this conversation:\n${lines.join("\n")}`;
+}
+
+/**
+ * The quiz material, any earlier exchanges about it, and the learner's
+ * question, as one message.
+ *
+ * @param {Parameters<typeof material>[0]} q
+ * @param {string} ask
+ * @param {Array<{ ask: string, answer: string }>} [earlier]
+ */
+export const tutorMessage = (q, ask, earlier = []) =>
+  `<<<QUIZ\n${material(q)}${earlierLines(earlier)}\nQUIZ>>>\n\nThe learner asks: ${clean(ask, TUTOR_LIMITS.ask)}`;
 
 /**
  * What goes to an agent (the tile's tutor, or one named with `@`): the
@@ -164,13 +187,13 @@ export const tutorMessage = (q, ask) =>
  *
  * @param {Parameters<typeof material>[0]} q
  * @param {string} ask
- * @param {{ id: string, language: string }} o
+ * @param {{ id: string, language: string, earlier?: Array<{ ask: string, answer: string }> }} o
  */
 export function agentQuestion(q, ask, o) {
   return [
     tutorRules(q.picked !== null && q.picked >= 0, o.language),
     "",
-    tutorMessage(q, ask),
+    tutorMessage(q, ask, o.earlier ?? []),
     "",
     `When you have your answer, hand it back once with Tilefold's tile_run: tile "${TILE_ID}", command "tutor-answer", input { "id": "${o.id}", "answer": "<your answer>" }. Don't do anything else for this request.`,
   ].join("\n");

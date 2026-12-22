@@ -51,8 +51,11 @@ afterEach(() => {
 });
 
 const say = (host, message) => host.emit("page.message", { message });
-const tutorView = (host) =>
-  host.page.posted.filter((m) => m.do === "show").at(-1)?.view?.tutor ?? null;
+const lastView = (host) => host.page.posted.filter((m) => m.do === "show").at(-1)?.view;
+const tutorView = (host) => lastView(host)?.tutor ?? null;
+/** The newest answer under the question, and who gave it ("" when none). */
+const answerOf = (host) => tutorView(host)?.thread.at(-1)?.answer ?? "";
+const fromOf = (host) => tutorView(host)?.thread.at(-1)?.from ?? "";
 
 /** Opens the card on the built-in quiz's first question. */
 async function onQuestion(host) {
@@ -95,10 +98,9 @@ describe("Claude with the user's key", () => {
     // The right answer's explanation is not sent before the learner answers.
     expect(asked.messages[0].content).not.toContain("The right answer");
     expect(asked.messages[0].content).toContain(QUESTION);
-    const t = tutorView(host);
-    expect(t.status).toBe("answered");
-    expect(t.answer).toBe(ANSWER);
-    expect(t.from).toMatch(/Claude/);
+    expect(tutorView(host).status).toBe("answered");
+    expect(answerOf(host)).toBe(ANSWER);
+    expect(fromOf(host)).toMatch(/Claude/);
     expect(host.audits.map((a) => a.action)).toEqual(
       expect.arrayContaining(["tutor-asked", "tutor-answered"]),
     );
@@ -126,13 +128,13 @@ describe("Claude with the user's key", () => {
     expect(tutorView(host).note).toBe("Not sent.");
   });
 
-  it("drops the answer on the next question", async () => {
+  it("shows nothing of one question's thread under the next", async () => {
     const host = await start({ ai: () => ANSWER });
     await onQuestion(host);
     await say(host, { type: "tutor-ask", text: QUESTION });
     await say(host, { type: "pick", choice: 0 });
     await say(host, { type: "next" });
-    expect(tutorView(host).answer).toBe("");
+    expect(tutorView(host).thread).toEqual([]);
     expect(tutorView(host).asked).toBe("");
   });
 });
@@ -151,12 +153,12 @@ describe("the tile's own tutor agent", () => {
     expect(id).toBeDefined();
     const res = await host.command("tutor-answer", { id, answer: ANSWER });
     expect(res).toMatchObject({ shown: true });
-    expect(tutorView(host).answer).toBe(ANSWER);
+    expect(answerOf(host)).toBe(ANSWER);
     // The id works once.
     await expect(host.command("tutor-answer", { id, answer: "again" })).rejects.toThrow(
       /No question/,
     );
-    expect(tutorView(host).answer).toBe(ANSWER);
+    expect(answerOf(host)).toBe(ANSWER);
   });
 
   it("is always asked with the setting, even with a key", async () => {
@@ -184,7 +186,7 @@ describe("the tile's own tutor agent", () => {
     await expect(host.command("tutor-answer", { id, answer: "late" })).rejects.toThrow(
       /No question/,
     );
-    expect(tutorView(host).answer).toBe("");
+    expect(answerOf(host)).toBe("");
   });
 
   it("keeps quizzes from being removed while its answer is awaited", async () => {
@@ -227,8 +229,8 @@ describe("an agent named with @", () => {
     expect(tutorView(host).status).toBe("card");
     expect(tutorView(host).note).toMatch(/press Return there/);
     await host.command("tutor-answer", { id: idIn(card.question), answer: ANSWER });
-    expect(tutorView(host).answer).toBe(ANSWER);
-    expect(tutorView(host).from).toMatch(/Front End/);
+    expect(answerOf(host)).toBe(ANSWER);
+    expect(fromOf(host)).toMatch(/Front End/);
   });
 
   it("is never sent on a Tilefold that can't name agents", async () => {

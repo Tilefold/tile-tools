@@ -95,3 +95,17 @@ tutor-helper-typing = आप अपने ट्यूटर के टैब �
 tutor-helper-not-started = आपका ट्यूटर शुरू नहीं हुआ। उसका टैब देखने के लिए “क्विज़: ट्यूटर दिखाएँ” चलाएँ।
 tutor-failed = ट्यूटर अभी जवाब नहीं दे सका। बाद में फिर कोशिश करें।
 ai-language = हिन्दी
+
+# Saved tutor conversations.
+setting-tutor-save = अपने सवाल और जवाब रखें
+setting-tutor-save-on = हाँ, क्विज़ के हर सवाल के साथ
+setting-tutor-save-off = नहीं, सिर्फ़ आगे बढ़ने तक
+tutor-clear = हटाएँ
+tutor-restore = वापस लाएँ
+tutor-clear-all = सब हटाएँ
+tutor-restore-all = वापस लाएँ
+tutor-review = आपके सवाल
+tutor-review-title = आपके सवाल · { $quiz }
+tutor-review-question = सवाल { $n }: { $question }
+tutor-review-empty = इस क्विज़ के लिए कोई सवाल सहेजा नहीं गया।
+tutor-review-back = वापस
