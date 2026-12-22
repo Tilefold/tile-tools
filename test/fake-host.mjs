@@ -109,6 +109,9 @@
  *
  * Modified 2026-11-06 (Tilefold 0.1.27): `timeline` adds `tf.timeline`
  *   (fake-timeline.mjs); calls are kept in `host.timeline.calls`.
+ * Modified 2026-12-21 (Tilefold 0.1.72): `tf.agent.ask` takes `to` and
+ *   says `askTo: true` (`agentAskTo: false` plays an older Tilefold), and
+ *   `agentAsk` may be a function of the request.
  * Last updated by: Tilefold
  */
 import { readFileSync } from "node:fs";
@@ -439,10 +442,15 @@ export async function startTile(dir, opts = {}) {
   if (opts.agentAsk) {
     host.asks = [];
     tf.agent = {
+      // Tilefold 0.1.72 takes `to`; `agentAskTo: false` plays an older one.
+      ...(opts.agentAskTo === false ? {} : { askTo: true }),
       async ask(request) {
         if (!isPlainJson(request) || typeof request?.question !== "string")
-          throw named("TypeError", "agent.ask takes { question, about? }");
+          throw named("TypeError", "agent.ask takes { question, about?, to? }");
+        if (request.to !== undefined && typeof request.to !== "string")
+          throw named("TypeError", "to: the name of the agent's pane");
         host.asks.push(structuredClone(request));
+        if (typeof opts.agentAsk === "function") return opts.agentAsk(request);
         return typeof opts.agentAsk === "object" ? { ...opts.agentAsk } : { shown: true };
       },
     };

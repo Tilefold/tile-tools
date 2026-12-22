@@ -13,9 +13,23 @@
  * language (the commands AI agents use are in agent.js).
  *
  * Modified 2026-11-08 (one tab or every tab): "Show on" (`showOnSetting`).
+ * Modified 2026-12-21 (tutor): "Who answers your questions" (`tutor`), the
+ *   tutor agent (`tutorAgent`), and "Quiz: Show the tutor".
  */
 import { APPEARANCES, appearanceOf } from "./appearance.js";
 import { CORNERS, cornerOf } from "./scene.js";
+import { TUTOR_AGENTS } from "./tutor.js";
+import { TUTOR_MODES } from "./tutorRun.js";
+
+/** The tutor agents' names, as Tilefold shows them (not translated). */
+const AGENT_NAMES = {
+  claude: "Claude Code",
+  codex: "Codex",
+  gemini: "Gemini CLI",
+  cursor: "Cursor Agent",
+  agy: "Antigravity CLI",
+  opencode: "OpenCode",
+};
 
 /** The ways the quiz can show (docked beside the panes from Tilefold 0.1.20). */
 export const SHOW_AS = ["card", "side", "panel"];
@@ -42,6 +56,13 @@ const APPEARANCE_KEYS = {
   dark: "setting-appearance-dark",
 };
 
+/** The label of each way the tutor answers. */
+const TUTOR_KEYS = {
+  auto: "setting-tutor-auto",
+  agent: "setting-tutor-agent",
+  off: "setting-tutor-off",
+};
+
 /** The palette commands: their id and title key. */
 export const COMMANDS = [
   { id: "open", title: "cmd-open" },
@@ -50,6 +71,7 @@ export const COMMANDS = [
   { id: "restart", title: "cmd-restart" },
   { id: "theme", title: "cmd-theme" },
   { id: "put-back", title: "cmd-put-back" },
+  { id: "show-tutor", title: "cmd-show-tutor" },
 ];
 
 /** Registers the settings, up front as Tilefold expects. */
@@ -68,6 +90,12 @@ export function registerSettings(tf) {
       { value: "all", label: tf.t("setting-show-on-all") },
       { value: "tab", label: tf.t("setting-show-on-tab") },
     ],
+  });
+  tf.setting("tutor", "auto", tf.t("setting-tutor"), {
+    choices: TUTOR_MODES.map((value) => ({ value, label: tf.t(TUTOR_KEYS[value]) })),
+  });
+  tf.setting("tutorAgent", "claude", tf.t("setting-tutor-agent-pick"), {
+    choices: TUTOR_AGENTS.map((value) => ({ value, label: AGENT_NAMES[value] })),
   });
 }
 

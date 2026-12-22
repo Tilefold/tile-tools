@@ -21,7 +21,16 @@
  * everything, so the card and the panel always agree. All text arrives
  * from the tile in the user's language.
  *
+ * Under a question, the tutor's Ask box (when the tile sends one): the
+ * learner types a question and presses Return (Shift+Return for a new
+ * line) or Ask; typing `@` offers the agents' names, as the tile sent
+ * them. Keys typed there are the box's, never the quiz's (1–4, A–D); Esc
+ * there leaves the box. The answer shows as plain text.
+ *
  * Built into page/main.js with `npx @tilefold/tile-tools build`.
+ *
+ * Modified 2026-12-21 (tutor): the Ask box, its @name suggestions and the
+ *   answer (`tutor-ask`, `tutor-names`).
  */
 import { keyAction } from "./keys.js";
 import { createDoubleTaps } from "./taps.js";
@@ -100,8 +109,71 @@ function drawQuestion(v) {
   }
 }
 
+/** The agents' names the tile sent, for `@`. */
+let names = [];
+/** Whether the names were asked for again since this question showed. */
+let namesAsked = false;
+
+/** The names matching what follows `@` in the box, when it starts with one. */
+function suggestions() {
+  const text = $("tutor-text").value;
+  if (!text.startsWith("@")) return [];
+  const typed = text.slice(1).toLowerCase();
+  if (names.some((n) => typed.startsWith(`${n.toLowerCase()} `))) return [];
+  return names.filter((n) => n.toLowerCase().startsWith(typed.trimStart())).slice(0, 8);
+}
+
+/** Shows the names to pick from, as buttons that put `@name ` in the box. */
+function drawNames() {
+  const list = suggestions();
+  $("tutor-names").hidden = list.length === 0;
+  $("tutor-names").replaceChildren(
+    ...list.map((n) => {
+      const button = el("button", "", `@${n}`);
+      button.type = "button";
+      button.setAttribute("role", "option");
+      button.addEventListener("click", () => {
+        $("tutor-text").value = `@${n} `;
+        $("tutor-text").focus();
+        drawNames();
+      });
+      return button;
+    }),
+  );
+}
+
+/** Draws the tutor under a question, or hides it. */
+function drawTutor(t) {
+  $("tutor").hidden = !t;
+  if (!t) return;
+  $("tutor-label").textContent = t.label;
+  $("tutor-text").placeholder = t.placeholder;
+  $("tutor-send").textContent = t.send;
+  $("tutor-send").disabled = t.status === "asking";
+  $("tutor-hint").textContent = t.hint || "";
+  $("tutor-note").textContent = t.note || "";
+  names = Array.isArray(t.names) ? t.names.filter((n) => typeof n === "string") : [];
+  const answered = !!t.answer;
+  $("tutor-reply").hidden = !answered && !t.asked;
+  $("tutor-asked").textContent = t.asked || "";
+  $("tutor-from").textContent = answered ? t.from : "";
+  $("tutor-answer").textContent = answered ? t.answer : "";
+  drawNames();
+}
+
+/** Sends what is in the box to the tutor, and empties it. */
+function askTutor() {
+  const text = $("tutor-text").value.trim();
+  if (!text || $("tutor-send").disabled) return;
+  send({ type: "tutor-ask", text });
+  $("tutor-text").value = "";
+  drawNames();
+}
+
 /** Draws the view the tile sent. */
 function draw(v) {
+  const before = view && view.screen === "quiz" && !view.done ? view.progress : null;
+  if (v.progress !== before) namesAsked = false;
   view = v;
   if (v.screen === "list") return drawList(v);
   if (v.done) {
@@ -112,6 +184,7 @@ function draw(v) {
     return;
   }
   drawQuestion(v);
+  drawTutor(v.tutor || null);
 }
 
 /** Draws the card light or dark. */
@@ -218,7 +291,30 @@ document.querySelector("header").addEventListener("pointerup", (e) => {
 });
 follow($("resize"), "resize", ["dw", "dh"]);
 darkScheme.addEventListener("change", () => send({ type: "scheme", scheme: scheme() }));
+$("tutor").addEventListener("submit", (e) => {
+  e.preventDefault();
+  askTutor();
+});
+$("tutor-text").addEventListener("input", () => {
+  // The first @ asks the tile for the agents' names as they are now.
+  if (!namesAsked && $("tutor-text").value.startsWith("@")) {
+    namesAsked = true;
+    send({ type: "tutor-names" });
+  }
+  drawNames();
+});
+$("tutor-text").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    askTutor();
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    $("tutor-text").blur();
+  }
+});
 document.addEventListener("keydown", (e) => {
+  // Keys typed in the Ask box are the box's, never the quiz's.
+  if (e.target instanceof Element && e.target.closest("#tutor")) return;
   const action = keyAction(e, view);
   if (!action) return;
   e.preventDefault();

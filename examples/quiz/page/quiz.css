@@ -11,6 +11,9 @@
  * as the tile says (`data-theme`, which follows the Appearance setting or
  * the user's switch). A color for right and wrong answers never stands
  * alone: the result line says it in words too.
+ *
+ * Modified 2026-12-21 (tutor): the Ask box under a question, its @name
+ *   suggestions, and the answer.
  */
 :root {
   color-scheme: light;
@@ -289,4 +292,118 @@ body[data-docked] .resize {
   .choice {
     transition: background-color 120ms ease;
   }
+}
+
+/* The tutor: the Ask box under a question, and the answer. */
+.tutor {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.tutor-label {
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.tutor-row {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.tutor-row textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--choice);
+  color: var(--fg);
+  font: inherit;
+}
+
+.tutor-row textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tutor-row button {
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tutor-row button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tutor-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tutor-names button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: var(--choice);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+
+.tutor-names button:hover,
+.tutor-names button:focus-visible {
+  background: var(--choice-hover);
+}
+
+.tutor-hint,
+.tutor-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.tutor-hint:empty,
+.tutor-note:empty {
+  display: none;
+}
+
+.tutor-reply {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--choice);
+}
+
+.tutor-asked {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+  white-space: pre-wrap;
+}
+
+.tutor-from {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.tutor-answer {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

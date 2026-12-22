@@ -50,6 +50,8 @@
  *   no rows under it.
  * Modified 2026-11-18 (Tilefold 0.1.42): a panel's header `actions` and the
  *   `panel.action` event; a tile's `icon` (TileIcon) for tile.json.
+ * Modified 2026-12-21 (Tilefold 0.1.72): `to` on `tf.agent.ask` (needs
+ *   agent.ask.to) and `tf.agent.askTo`.
  */
 
 /** JSON data, as `tf.store` and `tf.audit` accept it. */
@@ -725,11 +727,23 @@ export interface Tf {
    * never learns what they did. `why`: a card is already open (`busy`), or
    * there is no pane to send to (`no-pane`). Six asks a minute; `question`
    * 1–4,000 characters, `about` 600 on one line.
+   *
+   * With agent.ask.to too (Tilefold 0.1.72), `to` names the agent instead:
+   * the name of its pane, as `tf.pane.list` gives it (case and runs of
+   * spaces ignored, at most 80 characters). Only agents in panes on this
+   * Mac are found, never a tile's helper, and only when exactly one has
+   * that name; the card then says who it goes to, and the user still sends
+   * it. `why` is then `no-agent` (no agent has that name) or `ambiguous`
+   * (more than one does). Without agent.ask.to, `to` fails with
+   * PermissionDeniedError. Check `askTo` first: an older Tilefold ignores
+   * `to` and opens the card for the pane the user works in.
    */
   readonly agent?: {
-    ask(request: { question: string; about?: string }): Promise<{
+    /** True where `ask` takes `to` (Tilefold 0.1.72; missing before). */
+    readonly askTo?: boolean;
+    ask(request: { question: string; about?: string; to?: string }): Promise<{
       shown: boolean;
-      why?: "busy" | "no-pane";
+      why?: "busy" | "no-pane" | "no-agent" | "ambiguous";
     }>;
     /**
      * Needs agent.helper (Tilefold 0.1.27; missing before). Types `question`

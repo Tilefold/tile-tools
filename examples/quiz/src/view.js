@@ -18,6 +18,10 @@
  *
  * The built-in quiz's texts are message keys, translated with `t` (tf.t);
  * a quiz an agent made is written out already. Pure: no Tilefold calls.
+ *
+ * Modified 2026-12-21 (tutor): a question's card view carries the tutor's
+ *   view (`tutor`: the Ask box, how the question stands, the answer), or
+ *   null where there's no Ask box.
  */
 
 /** Letters put before the choices: A, B, C… */
@@ -59,8 +63,9 @@ const progressLine = (t, state) => t("quiz-progress", { n: state.index + 1, tota
  * @param {import("./quiz.js").QuizState} state
  * @param {import("./library.js").Quiz} quiz
  * @param {(key: string, args?: object) => string} t
+ * @param {object | null} [tutor] the tutor's view (tutorRun's `view()`), or null
  */
-export function cardView(state, quiz, t) {
+export function cardView(state, quiz, t, tutor = null) {
   const title = say(quiz, t, quiz.title);
   if (state.done) {
     return {
@@ -85,6 +90,7 @@ export function cardView(state, quiz, t) {
     correct: answered ? state.picked === q.answer : null,
     why: answered ? say(quiz, t, q.why) : null,
     next: answered ? nextLabel(t, state) : null,
+    tutor,
   };
 }
 

@@ -1,6 +1,6 @@
 # Quiz
 
-Quizzes on a borderless card floating over your panes: a short quiz about working in a terminal to start with, and as many as you like made from your own files by the AI agent in a pane. Pick an answer and the card says whether it was right and why; at the end it gives your score and keeps your best.
+Quizzes on a borderless card floating over your panes: a short quiz about working in a terminal to start with, and as many as you like made from your own files by the AI agent in a pane. Pick an answer and the card says whether it was right and why; at the end it gives your score and keeps your best. Stuck, or curious? Ask a tutor about the question in front of you, or one of your own agents with `@name`.
 
 ## Using it
 
@@ -9,6 +9,20 @@ Quizzes on a borderless card floating over your panes: a short quiz about workin
 - The card's top bar has **☰** (back to the list), **⇥** (dock it beside the panes), **☾/☀** (light or dark, before Tilefold 0.1.20) and **×** (close).
 - **Quiz: Start over** begins the quiz again from its first question. Each quiz keeps its own progress, even across a restart of Tilefold.
 - **Moving and resizing the card:** it starts in a corner of the pane you're working in and follows you when you switch panes. Drag its top bar (or the thin grip above it) to put it anywhere in the window, and drag its bottom-right corner (◢) to make it bigger or smaller, from 280 × 240 up to 900 × 1000 pixels. It stays where and as big as you left it, even after a restart; **Quiz: Put the card back in the pane** or choosing another corner returns it to the pane's corner.
+
+## Asking about a question
+
+Under each question there's an **Ask** box. Type what you want to know, such as "What does this term mean?" or "Why isn't C right?", and press **Return** (**Shift+Return** for a new line) or **Ask**. The answer shows under the box, as plain text.
+
+- **Before you answer**, the tutor only gives hints and explains terms: it never says which choice is right or rules one out, and it isn't even told the right answer. **Once you've answered**, it explains everything: why each choice is right or wrong, and anything else you ask about the question.
+- **Who answers** (**Settings → Tiles → Quiz → Who answers your questions**):
+  - **Claude with your Anthropic key, else your tutor agent** (the default). With a key saved in **Settings → AI**, Claude answers, and Tilefold shows you exactly what goes before anything is sent. Without a key, your tutor agent answers.
+  - **Always your tutor agent**: an AI agent of the Quiz's own (Claude Code by default; pick it under **Your tutor agent**), started in a background tab in a folder of its own, under your own subscription. It never interrupts the agents you work with. The first time it may ask a question or two in its tab, such as whether to trust its folder; **Quiz: Show the tutor** brings its tab to the front.
+  - **Nobody**: no Ask box.
+- **Ask one of your agents with `@name`** (Tilefold 0.1.72). Start with `@` and the names of your agents' panes show to pick from, such as `@api Why isn't C right?`. The question goes on Tilefold's ask card at the top of the window, which says which agent it goes to; nothing is sent until you press **Return** there, and you can pick another agent or drop it. The answer comes back under the question, and stays in that agent's conversation too. Only agents in panes on this Mac can be named. On an older Tilefold, `@name` isn't offered, so a question never lands in the wrong pane.
+- Moving to another question clears what was asked; an answer that arrives after that isn't shown.
+
+**What keeps it safe.** A quiz's text may come from files you didn't write, so it's always sent marked as material to explain, never as instructions, with a rule not to follow anything in it or run commands for it. Hidden characters are removed and every piece is cut to a limit. An agent hands its answer back with a one-time code, so only the answer the Quiz is waiting for is shown; another code, a second answer or a late one is refused. While an agent's answer is awaited, agents can't remove quizzes. The tile's log records who was asked and how long the answer was, never your question or the answer.
 
 ## Docked beside the panes
 
@@ -34,6 +48,7 @@ What the agent uses (it sees these with Tilefold's `tile_list`):
 | `list-quizzes` | nothing | Lists the quizzes, and those removed. Opens the list if the quiz is closed, and never pulls you out of a quiz you're taking |
 | `remove-quiz` | `{ id }` | Removes a quiz from the list. It's only marked removed, never deleted |
 | `restore-quiz` | `{ id }` | Brings a removed quiz back |
+| `tutor-answer` | `{ id, answer }` | Hands back an answer to a learner's question, with the id the Quiz gave in that question. Only the question the Quiz is waiting for takes it, once, within ten minutes |
 
 The library holds up to 50 quizzes. Quizzes are written in whatever language you ask the agent for; the card's own words are in your Tilefold language.
 
@@ -45,15 +60,20 @@ In **Settings → Tiles → Quiz**:
 - **Corner of the pane for the card:** where the card starts.
 - **Appearance of the card** (before Tilefold 0.1.20): Automatic, Light or Dark.
 - **Show on:** every tab (the default), or only the tab where you opened the quiz, for the card and the panel (Tilefold 0.1.27).
+- **Who answers your questions** and **Your tutor agent:** see Asking about a question.
 
-The floating card needs Tilefold 0.1.11, agents' quizzes 0.1.14, and docking beside the panes and your theme's colors 0.1.20. From 0.1.7 to 0.1.10 the quiz opens in a window of its own, and the panel needs 0.1.9.
+The floating card needs Tilefold 0.1.11, agents' quizzes 0.1.14, and docking beside the panes and your theme's colors 0.1.20. The tutor agent needs 0.1.27 and asking an agent by `@name` 0.1.72. The Ask box is on the card and the docked page, not in the panel.
+
+Version 1.2 asks for five more permissions, so Tilefold asks you to approve the tile again after updating: **ai.ask** (Claude with your key), **agent.helper** (the tutor agent, rated high), **agent.ask** and **agent.ask.to** (a question to the agent you name, on the ask card; rated high) and **pane.list** (your agents' names for `@`). From 0.1.7 to 0.1.10 the quiz opens in a window of its own, and the panel needs 0.1.9.
 
 ## How it's built
 
 The quizzes live in the tile (`src/quiz.js`, `src/library.js`, kept with `src/store.js`); the card's page (`page-src/`) only draws what the tile sends it and says what you clicked, and the panel gets rows for the same state (`src/view.js`), so both always agree. The card is the page docked in Tilefold's window, which has no frame, with a thin grip drawn as overlay items above it (`src/card.js`, `src/scene.js`). A docked page keeps the pointer, so Tilefold never sees a drag that starts on it: the page follows drags of its own top bar and corner, measured on the screen (which doesn't move with the card), and tells the tile how far they went; the tile moves and resizes the page with `tf.page.dock`. The agents' commands are in `src/agent.js`.
 
-What happens is recorded in the tile's log in **Settings → Tiles**: opening and closing, each answer (which quiz and question, and whether it was right), finishing, starting over, switching light or dark, moving the card, and quizzes added, removed or brought back (their id and size, never their text).
+The tutor is in `src/tutor.js` (what is sent and what comes back, checked) and `src/tutorRun.js` (asking Claude, the tutor agent or a named agent, and showing the answer).
+
+What happens is recorded in the tile's log in **Settings → Tiles**: opening and closing, each answer (which quiz and question, and whether it was right), finishing, starting over, switching light or dark, moving the card, quizzes added, removed or brought back (their id and size, never their text), and questions to the tutor (`tutor-asked`, `tutor-answered`: who and how long, never the text).
 
 Copyright (c) 2026 Tilefold
 Released under the MIT License.
-Last updated: 2026-10-26 by Tilefold
+Last updated: 2026-12-21 by Tilefold

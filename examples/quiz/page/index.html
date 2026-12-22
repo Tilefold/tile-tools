@@ -6,8 +6,9 @@
 
   Quiz's page: the borderless card with the list of quizzes, or one
   question at a time with its choices, whether the answer was right and
-  why, and the score at the end. All text arrives from the tile in the
-  user's language; main.js is built from page-src/.
+  why, and the score at the end. Under a question, an Ask box for the
+  tutor (and @name for one of the user's agents). All text arrives from
+  the tile in the user's language; main.js is built from page-src/.
 -->
 <html lang="en" data-theme="light">
   <head>
@@ -38,6 +39,21 @@
           <p id="why" class="why"></p>
           <button id="next" class="primary" type="button"></button>
         </div>
+        <form id="tutor" class="tutor" hidden>
+          <label id="tutor-label" class="tutor-label" for="tutor-text"></label>
+          <div class="tutor-row">
+            <textarea id="tutor-text" rows="2" maxlength="700" dir="auto"></textarea>
+            <button id="tutor-send" type="submit"></button>
+          </div>
+          <div id="tutor-names" class="tutor-names" role="listbox" hidden></div>
+          <p id="tutor-hint" class="tutor-hint"></p>
+          <p id="tutor-note" class="tutor-note" role="status" aria-live="polite"></p>
+          <div id="tutor-reply" class="tutor-reply" hidden>
+            <p id="tutor-asked" class="tutor-asked" dir="auto"></p>
+            <p id="tutor-from" class="tutor-from"></p>
+            <p id="tutor-answer" class="tutor-answer" dir="auto"></p>
+          </div>
+        </form>
       </section>
       <section id="done" class="done" hidden>
         <p id="score" class="score" role="status" aria-live="polite"></p>

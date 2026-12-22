@@ -21,7 +21,16 @@
  * everything, so the card and the panel always agree. All text arrives
  * from the tile in the user's language.
  *
+ * Under a question, the tutor's Ask box (when the tile sends one): the
+ * learner types a question and presses Return (Shift+Return for a new
+ * line) or Ask; typing `@` offers the agents' names, as the tile sent
+ * them. Keys typed there are the box's, never the quiz's (1–4, A–D); Esc
+ * there leaves the box. The answer shows as plain text.
+ *
  * Built into page/main.js with `npx @tilefold/tile-tools build`.
+ *
+ * Modified 2026-12-21 (tutor): the Ask box, its @name suggestions and the
+ *   answer (`tutor-ask`, `tutor-names`).
  */
 // Built by @tilefold/tile-tools from page-src/main.js. Edit the sources, then rebuild.
 (() => {
@@ -132,7 +141,59 @@
       $("next").focus({ preventScroll: true });
     }
   }
+  var names = [];
+  var namesAsked = false;
+  function suggestions() {
+    const text = $("tutor-text").value;
+    if (!text.startsWith("@")) return [];
+    const typed = text.slice(1).toLowerCase();
+    if (names.some((n) => typed.startsWith(`${n.toLowerCase()} `))) return [];
+    return names.filter((n) => n.toLowerCase().startsWith(typed.trimStart())).slice(0, 8);
+  }
+  function drawNames() {
+    const list = suggestions();
+    $("tutor-names").hidden = list.length === 0;
+    $("tutor-names").replaceChildren(
+      ...list.map((n) => {
+        const button = el("button", "", `@${n}`);
+        button.type = "button";
+        button.setAttribute("role", "option");
+        button.addEventListener("click", () => {
+          $("tutor-text").value = `@${n} `;
+          $("tutor-text").focus();
+          drawNames();
+        });
+        return button;
+      })
+    );
+  }
+  function drawTutor(t) {
+    $("tutor").hidden = !t;
+    if (!t) return;
+    $("tutor-label").textContent = t.label;
+    $("tutor-text").placeholder = t.placeholder;
+    $("tutor-send").textContent = t.send;
+    $("tutor-send").disabled = t.status === "asking";
+    $("tutor-hint").textContent = t.hint || "";
+    $("tutor-note").textContent = t.note || "";
+    names = Array.isArray(t.names) ? t.names.filter((n) => typeof n === "string") : [];
+    const answered = !!t.answer;
+    $("tutor-reply").hidden = !answered && !t.asked;
+    $("tutor-asked").textContent = t.asked || "";
+    $("tutor-from").textContent = answered ? t.from : "";
+    $("tutor-answer").textContent = answered ? t.answer : "";
+    drawNames();
+  }
+  function askTutor() {
+    const text = $("tutor-text").value.trim();
+    if (!text || $("tutor-send").disabled) return;
+    send({ type: "tutor-ask", text });
+    $("tutor-text").value = "";
+    drawNames();
+  }
   function draw(v) {
+    const before = view && view.screen === "quiz" && !view.done ? view.progress : null;
+    if (v.progress !== before) namesAsked = false;
     view = v;
     if (v.screen === "list") return drawList(v);
     if (v.done) {
@@ -143,6 +204,7 @@
       return;
     }
     drawQuestion(v);
+    drawTutor(v.tutor || null);
   }
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
@@ -229,7 +291,28 @@
   });
   follow($("resize"), "resize", ["dw", "dh"]);
   darkScheme.addEventListener("change", () => send({ type: "scheme", scheme: scheme() }));
+  $("tutor").addEventListener("submit", (e) => {
+    e.preventDefault();
+    askTutor();
+  });
+  $("tutor-text").addEventListener("input", () => {
+    if (!namesAsked && $("tutor-text").value.startsWith("@")) {
+      namesAsked = true;
+      send({ type: "tutor-names" });
+    }
+    drawNames();
+  });
+  $("tutor-text").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      askTutor();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      $("tutor-text").blur();
+    }
+  });
   document.addEventListener("keydown", (e) => {
+    if (e.target instanceof Element && e.target.closest("#tutor")) return;
     const action = keyAction(e, view);
     if (!action) return;
     e.preventDefault();
