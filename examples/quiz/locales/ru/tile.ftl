@@ -109,3 +109,10 @@ tutor-review-title = Ваши вопросы · { $quiz }
 tutor-review-question = Вопрос { $n }: { $question }
 tutor-review-empty = Для этой викторины нет сохранённых вопросов.
 tutor-review-back = Назад
+
+# Looking back at answered questions.
+quiz-previous = Предыдущий вопрос
+quiz-forward = Следующий вопрос
+quiz-current = Вернуться к моему вопросу
+quiz-looking-back = Просмотр · { $n } из { $total }
+quiz-past-unknown = Правильный ответ отмечен. Ваш выбор не был сохранён.

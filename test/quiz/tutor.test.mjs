@@ -33,6 +33,7 @@ const Q = {
   question: "Which command shows the history?",
   choices: ["git status", "git log", "git add"],
   picked: null,
+  answered: false,
   answer: 1,
   why: "git log lists the commits.",
 };
@@ -91,7 +92,7 @@ describe("before the learner answers", () => {
 
 describe("after the learner answers", () => {
   it("sends what they picked, the right answer and the explanation, and lets the tutor explain", () => {
-    const m = material({ ...Q, picked: 0 });
+    const m = material({ ...Q, picked: 0, answered: true });
     expect(m).toContain("The learner picked: A");
     expect(m).toContain("The right answer: B");
     expect(m).toContain("git log lists the commits.");

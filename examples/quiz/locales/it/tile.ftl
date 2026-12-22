@@ -109,3 +109,10 @@ tutor-review-title = Le tue domande · { $quiz }
 tutor-review-question = Domanda { $n }: { $question }
 tutor-review-empty = Nessuna domanda salvata per questo quiz.
 tutor-review-back = Indietro
+
+# Looking back at answered questions.
+quiz-previous = Domanda precedente
+quiz-forward = Domanda successiva
+quiz-current = Torna dov’ero
+quiz-looking-back = Uno sguardo indietro · { $n } di { $total }
+quiz-past-unknown = La risposta giusta è segnata. La tua scelta non è stata salvata.

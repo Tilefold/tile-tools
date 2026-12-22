@@ -37,13 +37,18 @@
  *   Bring back per question; "Your questions" after a quiz reviews every
  *   thread, with Clear all and Bring back. Recorded: `tutor-cleared`,
  *   `tutor-restored` (scope and count) and `tutor-reviewed`, never text.
+ * Modified 2026-12-21 (looking back): an answered question can be asked
+ *   about again. An answer always goes to the question it was asked about:
+ *   Claude's is kept there when the learner has moved on. Each quiz's
+ *   threads are read before anything is added to them. During a quiz the
+ *   review lists only questions already answered, without Clear all.
  */
+import { isAnswered } from "./quiz.js";
 import {
   addExchange,
   canRestore,
   clearThreads,
   context,
-  countOf,
   readThreads,
   restoreThreads,
   threadOf,
@@ -51,8 +56,8 @@ import {
   NO_THREADS,
 } from "./threads.js";
 import { reviewView, shownThread } from "./tutorReview.js";
+import { savesThreads, tutorAgent, tutorMode } from "./tutorSettings.js";
 import {
-  TUTOR_AGENTS,
   TUTOR_LIMITS,
   TUTOR_WAIT_MS,
   agentQuestion,
@@ -64,42 +69,11 @@ import {
   tutorRules,
 } from "./tutor.js";
 
-/** Who answers without `@`: "auto" (Claude, else the tutor agent), "agent", or "off". */
-export const TUTOR_MODES = ["auto", "agent", "off"];
-
-/** The setting's value, checked: the mode, or "auto". */
-export function tutorMode(settings) {
-  try {
-    const v = settings.get("tutor");
-    return TUTOR_MODES.includes(v) ? v : "auto";
-  } catch {
-    return "auto";
-  }
-}
-
-/** The tutor agent the user picked, or Claude Code. */
-export function tutorAgent(settings) {
-  try {
-    const v = settings.get("tutorAgent");
-    return TUTOR_AGENTS.includes(v) ? v : "claude";
-  } catch {
-    return "claude";
-  }
-}
-
-/** Whether the tutor's questions and answers are kept ("on", the default) or not. */
-export function savesThreads(settings) {
-  try {
-    return settings.get("tutorSave") !== "off";
-  } catch {
-    return true;
-  }
-}
-
 /**
  * @param {any} tf
  * @param {{
  *   current: () => { quiz: any, state: any } | null,
+ *   progress: () => import("./quiz.js").QuizState | null,
  *   render: () => Promise<void>,
  *   audit: (action: string, details: object) => void,
  *   now?: () => number,
@@ -120,7 +94,11 @@ export function createTutor(tf, o) {
   /** The saved threads of `recordOf`'s quiz. */
   let record = NO_THREADS;
   let recordOf = null;
-  /** The last exchange, when threads aren't kept: `{ q, ask, who, answer, after }` or null. */
+  /** Reading them, so nothing is added (and saved) before they are read. */
+  let reading = Promise.resolve();
+  /** Counts questions asked and moves, to tell an answer that comes after either. */
+  let turn = 0;
+  /** The last exchange, when threads aren't kept: `{ quiz, q, ask, who, answer, after }` or null. */
   let last = null;
   /** The review of every thread shows instead of the quiz. */
   let reviewing = false;
@@ -153,20 +131,24 @@ export function createTutor(tf, o) {
     await o.render();
   };
 
-  /** Reads the current quiz's saved threads, once per quiz; true when they changed. */
-  const loadRecord = async () => {
-    const c = o.current();
-    const id = c && c.quiz ? c.quiz.id : null;
-    if (id === recordOf) return false;
+  /** Reads the current quiz's saved threads, once per quiz. */
+  const loadRecord = () => {
+    const id = o.current()?.quiz?.id ?? null;
+    if (id === recordOf) return reading;
     recordOf = id;
     record = NO_THREADS;
-    if (!id || typeof tf.store?.get !== "function") return true;
-    try {
-      record = readThreads(await tf.store.get(threadsKey(id)));
-    } catch {
-      record = NO_THREADS;
-    }
-    return true;
+    const read = async () => {
+      if (!id || typeof tf.store?.get !== "function") return;
+      try {
+        const saved = readThreads(await tf.store.get(threadsKey(id)));
+        if (recordOf === id) record = saved;
+      } catch {
+        // Not read: nothing may be saved over them, and the next use tries again.
+        if (recordOf === id) recordOf = null;
+      }
+    };
+    reading = read();
+    return reading;
   };
 
   /** Saves the current quiz's threads; a failed save only costs this exchange. */
@@ -183,31 +165,42 @@ export function createTutor(tf, o) {
   const where = () => {
     const c = o.current();
     if (!c || !c.quiz || !c.state || c.state.done) return null;
-    return { q: c.state.index, answered: c.state.picked !== null };
+    return { quiz: c.quiz.id, q: c.state.index, answered: isAnswered(c.state) };
   };
 
   /** The thread shown under the question in front of the learner. */
   const shown = () => {
     const w = where();
     if (!w) return [];
-    if (savesThreads(tf.settings) && recordOf === o.current()?.quiz?.id) {
+    if (savesThreads(tf.settings) && recordOf === w.quiz) {
       return threadOf(record, w.q, w.answered);
     }
-    return last && last.q === w.q && (w.answered || !last.after) ? [last] : [];
+    const here = last && last.quiz === w.quiz && last.q === w.q;
+    return here && (w.answered || !last.after) ? [last] : [];
   };
 
-  /** Keeps an answered exchange: in the saved threads, or as the last one. */
+  /** Keeps an answered exchange with the question it was asked about (`e.place`). */
   const keep = async (e) => {
-    const w = where();
-    if (!w) return;
-    const item = { ask: e.ask, who: e.who, answer: e.answer, at: now(), after: e.after };
+    const { quiz, q } = e.place;
+    const item = { ask: e.ask, who: e.who, answer: e.answer, at: now(), after: e.place.answered };
     if (savesThreads(tf.settings)) {
       await loadRecord();
-      record = addExchange(record, w.q, item);
-      await saveRecord();
+      if (recordOf === quiz) {
+        record = addExchange(record, q, item);
+        await saveRecord();
+      }
     }
-    last = { q: w.q, ...item };
+    last = { quiz, q, ...item };
   };
+
+  /** The review: every thread once the quiz is over, else those of answered questions. */
+  const reviewed = () => {
+    const c = o.current();
+    const mine = c && recordOf === c.quiz.id ? record : NO_THREADS;
+    return reviewView(c?.quiz, mine, tf.t, o.progress());
+  };
+  /** Clearing or bringing back a whole quiz waits until it is over: the review shows it all then. */
+  const over = () => !!o.progress()?.done;
 
   /** What the learner sees about the question in front of them, for the quiz's own text. */
   const question = () => {
@@ -220,6 +213,7 @@ export function createTutor(tf, o) {
       question: say(q.text),
       choices: q.choices,
       picked: c.state.picked,
+      answered: isAnswered(c.state),
       answer: q.answer,
       why: say(q.why),
     };
@@ -230,20 +224,25 @@ export function createTutor(tf, o) {
 
   /** Asks Claude; falls back to the tutor agent without a key. */
   const askClaude = async (q, ask) => {
+    const place = where();
+    const mine = turn;
     await set({ status: "asking", who: tf.t("tutor-claude"), answer: "", note: "" });
     try {
       const res = await tf.ai.ask({
-        system: tutorRules(q.picked !== null, language()),
+        system: tutorRules(q.answered, language()),
         messages: [{ role: "user", content: tutorMessage(q, ask, context(shown())) }],
         maxTokens: 600,
         model: "fast",
       });
       const text = clean(String(res?.text ?? ""), TUTOR_LIMITS.answer);
-      if (!text) return set({ status: "failed", note: tf.t("tutor-failed") });
+      if (!text) throw new Error("no answer");
       o.audit("tutor-answered", { who: "claude", length: text.length });
-      await keep({ ask, who, answer: text, after: q.picked !== null });
+      await keep({ ask, who: tf.t("tutor-claude"), answer: text, place });
+      // Moved on meanwhile: kept with its question, and shown there.
+      if (mine !== turn) return o.render();
       return set({ status: "answered", answer: text });
     } catch (err) {
+      if (mine !== turn) return undefined;
       const name = err && err.name;
       if (name === "AiDeclinedError") return set({ status: "idle", note: tf.t("tutor-not-sent") });
       if ((name === "AiNotSetUpError" || name === "NotSupportedError") && canHelper()) {
@@ -257,7 +256,7 @@ export function createTutor(tf, o) {
   /** Asks the tile's own tutor agent; its answer comes back with `tutor-answer`. */
   const askTutor = async (q, ask) => {
     const id = newRequestId();
-    awaited = { id, at: now(), ask, after: q.picked !== null };
+    awaited = { id, at: now(), ask, place: where() };
     const agent = tutorAgent(tf.settings);
     await set({ status: "waiting", who: tf.t("tutor-tutor"), answer: "", note: "" });
     try {
@@ -266,9 +265,11 @@ export function createTutor(tf, o) {
         question: agentQuestion(q, ask, { id, language: language(), earlier: context(shown()) }),
         about: tf.t("tutor-about"),
       });
+      // Answered already, or the learner moved on: nothing to say about it.
+      if (awaited?.id !== id) return undefined;
       if (res && res.sent) {
         if (typeof res.name === "string" && res.name.trim()) await set({ who: res.name.trim() });
-        return;
+        return undefined;
       }
       awaited = null;
       const why = res && res.why;
@@ -280,6 +281,7 @@ export function createTutor(tf, o) {
             : "tutor-helper-not-started";
       return set({ status: "failed", note: tf.t(key) });
     } catch (err) {
+      if (awaited?.id !== id) return undefined;
       awaited = null;
       const key =
         err && err.name === "PermissionDeniedError" ? "tutor-not-allowed" : "tutor-failed";
@@ -291,13 +293,14 @@ export function createTutor(tf, o) {
   const askNamed = async (q, ask, to) => {
     if (!canName()) return set({ status: "failed", who: to, note: tf.t("tutor-needs-update") });
     const id = newRequestId();
-    awaited = { id, at: now(), ask, after: q.picked !== null };
+    awaited = { id, at: now(), ask, place: where() };
     try {
       const res = await tf.agent.ask({
         question: agentQuestion(q, ask, { id, language: language(), earlier: context(shown()) }),
         about: tf.t("tutor-about"),
         to,
       });
+      if (awaited?.id !== id) return undefined;
       if (res && res.shown) {
         return set({ status: "card", who: to, answer: "", note: tf.t("tutor-card", { who: to }) });
       }
@@ -307,6 +310,7 @@ export function createTutor(tf, o) {
         why === "ambiguous" ? "tutor-ambiguous" : why === "busy" ? "tutor-busy" : "tutor-no-agent";
       return set({ status: "failed", who: to, note: tf.t(key, { name: to }) });
     } catch (err) {
+      if (awaited?.id !== id) return undefined;
       awaited = null;
       const key =
         err && err.name === "PermissionDeniedError" ? "tutor-not-allowed" : "tutor-failed";
@@ -319,15 +323,17 @@ export function createTutor(tf, o) {
     if (!on() || status === "asking") return;
     const q = question();
     if (!q) return;
+    const mine = ++turn;
     await loadRecord();
     await loadNames();
+    if (mine !== turn) return;
     const { to, ask: rest } = readAt(String(text ?? ""), names);
     if (!rest) return;
     awaited = null;
     asked = rest;
     o.audit("tutor-asked", {
       who: to ? "named" : tutorMode(tf.settings) === "auto" && canClaude() ? "claude" : "tutor",
-      answered: q.picked !== null,
+      answered: q.answered,
     });
     if (to) return askNamed(q, rest, to);
     if (tutorMode(tf.settings) === "auto" && canClaude()) return askClaude(q, rest);
@@ -343,7 +349,7 @@ export function createTutor(tf, o) {
         label: tf.t("tutor-label"),
         placeholder: tf.t(canName() ? "tutor-placeholder-named" : "tutor-placeholder"),
         send: tf.t("tutor-send"),
-        hint: question()?.picked === null ? tf.t("tutor-hint-before") : "",
+        hint: question()?.answered === false ? tf.t("tutor-hint-before") : "",
         names: canName() ? names : [],
         status,
         // The question on its way (the answered ones are in the thread).
@@ -355,7 +361,7 @@ export function createTutor(tf, o) {
             ? tf.t("tutor-restore")
             : "",
         reviewLabel:
-          savesThreads(tf.settings) && countOf(record).exchanges > 0 ? tf.t("tutor-review") : "",
+          savesThreads(tf.settings) && reviewed().items.length ? tf.t("tutor-review") : "",
         note:
           status === "asking"
             ? tf.t("tutor-asking", { who })
@@ -380,7 +386,7 @@ export function createTutor(tf, o) {
         await loadRecord();
         const all = m.type === "tutor-clear-all";
         const w = where();
-        if (!all && !w) return true;
+        if (all ? !over() : !w) return true;
         const { record: next, cleared } = clearThreads(record, all ? null : w.q, now());
         if (cleared) {
           record = next;
@@ -395,7 +401,7 @@ export function createTutor(tf, o) {
         await loadRecord();
         const all = m.type === "tutor-restore-all";
         const w = where();
-        if (!all && !w) return true;
+        if (all ? !over() : !w) return true;
         const { record: next, restored } = restoreThreads(record, all ? null : w.q);
         if (restored) {
           record = next;
@@ -407,8 +413,9 @@ export function createTutor(tf, o) {
       }
       if (m.type === "tutor-review") {
         await loadRecord();
-        reviewing = countOf(record).exchanges > 0 || canRestore(record, null);
-        if (reviewing) o.audit("tutor-reviewed", { questions: countOf(record).questions });
+        const v = reviewed();
+        reviewing = v.items.length > 0 || v.restoreAll !== "";
+        if (reviewing) o.audit("tutor-reviewed", { questions: v.items.length });
         await o.render();
         return true;
       }
@@ -424,14 +431,17 @@ export function createTutor(tf, o) {
     reviewing: () => reviewing && !!o.current()?.quiz,
 
     /** The review of the current quiz's threads (tutorReview.js). */
-    reviewView: () => reviewView(o.current()?.quiz, record, tf.t),
+    reviewView: reviewed,
+
+    /** Reads the current quiz's saved threads, before they are first shown. */
+    load: loadRecord,
 
     /** An agent hands its answer back (`tutor-answer`). */
     async answer(input) {
       const { answer: text } = readTutorAnswer(input, awaited, now());
       const was = awaited;
       awaited = null;
-      await keep({ ask: was.ask, who, answer: text, after: was.after });
+      await keep({ ask: was.ask, who, answer: text, place: was.place });
       o.audit("tutor-answered", {
         who: status === "card" ? "named" : "tutor",
         length: text.length,
@@ -442,16 +452,13 @@ export function createTutor(tf, o) {
 
     /** Another question: what was asked and answered goes, and a late answer is refused. */
     reset() {
+      turn++;
       awaited = null;
       status = "idle";
       asked = "";
       answer = "";
       note = "";
       reviewing = false;
-      // Another quiz: its saved threads are read, then shown.
-      void loadRecord()
-        .then((changed) => (changed ? o.render() : undefined))
-        .catch(() => {});
     },
 
     /** True while an agent's answer is awaited. */

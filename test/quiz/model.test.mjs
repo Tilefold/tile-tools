@@ -83,7 +83,14 @@ describe("the questions", () => {
 
 describe("the quiz", () => {
   it("starts at the first question with nothing picked", () => {
-    expect(startQuiz(2)).toEqual({ index: 0, picked: null, score: 0, done: false, total: 2 });
+    expect(startQuiz(2)).toEqual({
+      index: 0,
+      picked: null,
+      score: 0,
+      done: false,
+      total: 2,
+      picks: [null, null],
+    });
   });
 
   it("counts a right pick, and a wrong one not", () => {
@@ -115,7 +122,7 @@ describe("the quiz", () => {
   });
 
   it("restores saved progress only when it fits the quiz", () => {
-    const saved = { index: 1, picked: 0, score: 1, done: false, total: 2 };
+    const saved = { index: 1, picked: 0, score: 1, done: false, total: 2, picks: [1, 0] };
     expect(restoreQuiz(saved, 2)).toEqual(saved);
     expect(restoreQuiz(null, 2)).toEqual(startQuiz(2));
     expect(restoreQuiz({ ...saved, total: 3 }, 2)).toEqual(startQuiz(2));
@@ -159,6 +166,7 @@ describe("the card's view", () => {
       done: true,
       score: 'quiz-score:{"score":2,"total":2}',
       again: "quiz-again",
+      nav: { previous: "quiz-previous", forward: null, current: null },
       review: null,
     });
   });
@@ -201,7 +209,7 @@ describe("the panel's rows", () => {
     const done = { index: 1, picked: 0, score: 1, done: true, total: 2 };
     const p = panelView(done, QUIZ, t);
     expect(p.subtitle).toBe("quiz-over");
-    expect(p.rows.map((r) => r.id)).toEqual([ROW.list, ROW.score, ROW.again]);
+    expect(p.rows.map((r) => r.id)).toEqual([ROW.list, ROW.score, ROW.again, ROW.previous]);
   });
 
   it("translates the built-in quiz's texts, and shows an agent's as written", () => {

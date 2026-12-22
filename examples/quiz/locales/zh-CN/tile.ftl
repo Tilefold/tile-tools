@@ -109,3 +109,10 @@ tutor-review-title = 你的提问 · { $quiz }
 tutor-review-question = 第 { $n } 题：{ $question }
 tutor-review-empty = 这个测验没有保存的提问。
 tutor-review-back = 返回
+
+# Looking back at answered questions.
+quiz-previous = 上一题
+quiz-forward = 下一题
+quiz-current = 回到我做到的题
+quiz-looking-back = 回看 · 第 { $n } / { $total } 题
+quiz-past-unknown = 已标出正确答案。你当时的选择没有保存。

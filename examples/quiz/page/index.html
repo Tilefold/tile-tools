@@ -9,7 +9,9 @@
   why, and the score at the end. Under a question, an Ask box for the
   tutor (and @name for one of the user's agents). All text arrives from
   the tile in the user's language; main.js is built from page-src/. After
-  a quiz, "Your questions" reviews the saved tutor conversations.
+  a quiz, or during it for the questions already answered, "Your
+  questions" reviews the saved tutor conversations. The nav leads to
+  earlier questions and back.
 -->
 <html lang="en" data-theme="light">
   <head>
@@ -32,6 +34,11 @@
         <div id="quizzes" class="quizzes"></div>
         <p id="hint" class="hint"></p>
       </section>
+      <nav id="nav" class="nav" hidden>
+        <button id="previous" class="link" type="button" hidden></button>
+        <button id="forward" class="link" type="button" hidden></button>
+        <button id="current" class="link" type="button" hidden></button>
+      </nav>
       <section id="asking" hidden>
         <h1 id="question" class="question"></h1>
         <div id="choices" class="choices"></div>
@@ -54,6 +61,7 @@
           <div class="tutor-tools">
             <button id="tutor-clear" class="link" type="button" hidden></button>
             <button id="tutor-restore" class="link" type="button" hidden></button>
+            <button id="tutor-review" class="link" type="button" hidden></button>
           </div>
         </form>
       </section>

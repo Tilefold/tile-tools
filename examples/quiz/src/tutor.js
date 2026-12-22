@@ -28,6 +28,8 @@
  * Modified 2026-12-21 (saved conversations): a follow-up carries the
  *   thread's earlier exchanges (`earlier`), inside the markers with the
  *   quiz text, as context to read, never as instructions.
+ * Modified 2026-12-21 (looking back): `answered` says whether the learner
+ *   has answered; their pick may not be known (`picked` null).
  */
 
 /** Limits, in characters. */
@@ -126,7 +128,7 @@ const letter = (i) => String.fromCharCode(65 + i);
  * lettered, and, once the learner answered, what they picked, the right
  * answer and the quiz's explanation (never before).
  *
- * @param {{ title: string, question: string, choices: string[], picked: number | null,
+ * @param {{ title: string, question: string, choices: string[], picked: number | null, answered: boolean,
  *   answer: number, why: string }} q what the learner sees, in their language
  */
 export function material(q) {
@@ -135,9 +137,9 @@ export function material(q) {
     `Question: ${clean(q.question, TUTOR_LIMITS.field)}`,
     ...q.choices.slice(0, 9).map((c, i) => `${letter(i)}) ${clean(c, TUTOR_LIMITS.field)}`),
   ];
-  if (q.picked !== null && q.picked >= 0) {
+  if (q.answered) {
+    if (q.picked !== null) lines.push(`The learner picked: ${letter(q.picked)}`);
     lines.push(
-      `The learner picked: ${letter(q.picked)}`,
       `The right answer: ${letter(q.answer)}`,
       `The quiz's explanation: ${clean(q.why, TUTOR_LIMITS.field)}`,
     );
@@ -191,7 +193,7 @@ export const tutorMessage = (q, ask, earlier = []) =>
  */
 export function agentQuestion(q, ask, o) {
   return [
-    tutorRules(q.picked !== null && q.picked >= 0, o.language),
+    tutorRules(q.answered, o.language),
     "",
     tutorMessage(q, ask, o.earlier ?? []),
     "",

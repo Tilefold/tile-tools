@@ -109,3 +109,10 @@ tutor-review-title = Your questions · { $quiz }
 tutor-review-question = Question { $n }: { $question }
 tutor-review-empty = No questions saved for this quiz.
 tutor-review-back = Back
+
+# Looking back at answered questions.
+quiz-previous = Previous question
+quiz-forward = Next question
+quiz-current = Back to where I was
+quiz-looking-back = Looking back · { $n } of { $total }
+quiz-past-unknown = The right answer is marked. Your pick wasn't kept.

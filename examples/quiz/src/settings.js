@@ -20,7 +20,7 @@
 import { APPEARANCES, appearanceOf } from "./appearance.js";
 import { CORNERS, cornerOf } from "./scene.js";
 import { TUTOR_AGENTS } from "./tutor.js";
-import { TUTOR_MODES } from "./tutorRun.js";
+import { TUTOR_MODES } from "./tutorSettings.js";
 
 /** The tutor agents' names, as Tilefold shows them (not translated). */
 const AGENT_NAMES = {

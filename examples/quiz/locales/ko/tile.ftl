@@ -109,3 +109,10 @@ tutor-review-title = 내 질문 · { $quiz }
 tutor-review-question = 문제 { $n }: { $question }
 tutor-review-empty = 이 퀴즈에 저장된 질문이 없습니다.
 tutor-review-back = 뒤로
+
+# Looking back at answered questions.
+quiz-previous = 이전 문제
+quiz-forward = 다음 문제
+quiz-current = 풀던 문제로 돌아가기
+quiz-looking-back = 되돌아보기 · { $total }개 중 { $n }
+quiz-past-unknown = 정답이 표시되어 있습니다. 선택한 답은 저장되지 않았습니다.

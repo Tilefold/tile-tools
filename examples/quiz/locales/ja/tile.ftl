@@ -109,3 +109,10 @@ tutor-review-title = あなたの質問 · { $quiz }
 tutor-review-question = 問題 { $n }: { $question }
 tutor-review-empty = このクイズに保存された質問はありません。
 tutor-review-back = 戻る
+
+# Looking back at answered questions.
+quiz-previous = 前の問題
+quiz-forward = 次の問題
+quiz-current = 元の問題に戻る
+quiz-looking-back = 振り返り · { $n } / { $total }
+quiz-past-unknown = 正解に印が付いています。あなたの選択は保存されていませんでした。

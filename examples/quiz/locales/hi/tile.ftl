@@ -109,3 +109,10 @@ tutor-review-title = आपके सवाल · { $quiz }
 tutor-review-question = सवाल { $n }: { $question }
 tutor-review-empty = इस क्विज़ के लिए कोई सवाल सहेजा नहीं गया।
 tutor-review-back = वापस
+
+# Looking back at answered questions.
+quiz-previous = पिछला सवाल
+quiz-forward = अगला सवाल
+quiz-current = जहाँ था वहाँ लौटें
+quiz-looking-back = पीछे देख रहे हैं · { $total } में से { $n }
+quiz-past-unknown = सही जवाब पर निशान है। आपका चुना हुआ जवाब सहेजा नहीं गया था।

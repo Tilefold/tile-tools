@@ -109,3 +109,10 @@ tutor-review-title = أسئلتك · { $quiz }
 tutor-review-question = السؤال { $n }: { $question }
 tutor-review-empty = لا توجد أسئلة محفوظة لهذا الاختبار.
 tutor-review-back = رجوع
+
+# Looking back at answered questions.
+quiz-previous = السؤال السابق
+quiz-forward = السؤال التالي
+quiz-current = العودة إلى حيث كنت
+quiz-looking-back = مراجعة · { $n } من { $total }
+quiz-past-unknown = الإجابة الصحيحة مميّزة. لم يُحفظ اختيارك.
