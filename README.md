@@ -34,7 +34,7 @@ Everything you need to write Tilefold tiles: the `tilefold-tile` bundler, types 
 | Source | github.com/Tilefold/tile-tools |
 | Bundler | esbuild 0.28 |
 | Node.js | 22 or later |
-| Tile API described | Tilefold 0.1.20 |
+| Tile API described | Tilefold 0.1.72 |
 
 ## Consuming it
 
@@ -171,7 +171,7 @@ The entry exports only its default function; exporting other names is an error, 
 
 ## Examples
 
-`examples/` holds twenty-three tiles, from a few lines to full tiles with their own test suites: games, cards that call web services, sign-ins, Claude, tile pages, a docked folder tree, a quiz on a borderless card, a prompt corrector over the agent's pane, screensaver themes, a two-player game through a room relay that an AI agent can also play. Each one ships its built `main.js`, so you can copy its folder into your tiles folder and try it at once. [examples/README.md](examples/README.md) lists them, with what each one shows, the Tilefold it needs and how to set up the ones that use an account.
+`examples/` holds twenty-seven tiles, from a few lines to full tiles with their own test suites: games, cards that call web services, sign-ins, Claude, tile pages, a docked folder tree, a quiz on a borderless card, a prompt corrector over the agent's pane, screensaver themes, a two-player game through a room relay that an AI agent can also play. Each one ships its built `main.js`, so you can copy its folder into your tiles folder and try it at once. [examples/README.md](examples/README.md) lists them, with what each one shows, the Tilefold it needs and how to set up the ones that use an account.
 
 ## Room relay
 

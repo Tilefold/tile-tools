@@ -49,4 +49,4 @@ Copy an example's folder, give the tile your own `id` in `tile.json` (`you.my-ti
 
 Copyright (c) 2026 Tilefold
 Released under the MIT License.
-Last updated: 2026-11-06 by Tilefold
+Last updated: 2026-12-21 by Tilefold
