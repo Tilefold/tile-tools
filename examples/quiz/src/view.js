@@ -18,7 +18,17 @@
  *
  * The built-in quiz's texts are message keys, translated with `t` (tf.t);
  * a quiz an agent made is written out already. Pure: no Tilefold calls.
+ *
+ * Modified 2026-12-21 (tutor): a question's card view carries the tutor's
+ *   view (`tutor`: the Ask box, how the question stands, the answer), or
+ *   null where there's no Ask box. Later the same day (saved
+ *   conversations): the score screen offers "Your questions" (`review`)
+ *   when the quiz has saved threads.
+ * Modified 2026-12-21 (looking back): the ways to an earlier question and
+ *   back (`nav`), and an earlier question shown as it was answered; when
+ *   its pick isn't known, only the right answer is marked.
  */
+import { isAnswered } from "./quiz.js";
 
 /** Letters put before the choices: A, B, C… */
 export const letter = (i) => String.fromCharCode(65 + i);
@@ -39,7 +49,7 @@ const fit = (s) => (s.length > ROW_MAX ? `${s.slice(0, ROW_MAX - 1)}…` : s);
  * `wrong` (picked, but not the answer) or `none`.
  */
 export function markOf(state, q, i) {
-  if (state.picked === null) return "none";
+  if (!isAnswered(state)) return "none";
   if (i === q.answer) return "right";
   return i === state.picked ? "wrong" : "none";
 }
@@ -51,7 +61,22 @@ const scoreLine = (t, state) => t("quiz-score", { score: state.score, total: sta
 const nextLabel = (t, state) => t(state.index + 1 >= state.total ? "quiz-finish" : "quiz-next");
 
 /** How far into a quiz the user is, as words. */
-const progressLine = (t, state) => t("quiz-progress", { n: state.index + 1, total: state.total });
+const progressLine = (t, state) =>
+  t(state.past ? "quiz-looking-back" : "quiz-progress", { n: state.index + 1, total: state.total });
+
+/** Whether the answer was right: null while open, or when the pick isn't known. */
+const correctOf = (state, q) => (state.picked === null ? null : state.picked === q.answer);
+
+/** The line under an answered question. */
+const resultLine = (t, correct) =>
+  t(correct === null ? "quiz-past-unknown" : correct ? "quiz-right" : "quiz-wrong");
+
+/** The labels of the ways to an earlier question and back; null for one that doesn't apply. */
+const navOf = (t, state) => ({
+  previous: state.done || state.index > 0 ? t("quiz-previous") : null,
+  forward: state.past ? t("quiz-forward") : null,
+  current: state.past ? t("quiz-current") : null,
+});
 
 /**
  * The card page's view of a quiz being taken.
@@ -59,8 +84,9 @@ const progressLine = (t, state) => t("quiz-progress", { n: state.index + 1, tota
  * @param {import("./quiz.js").QuizState} state
  * @param {import("./library.js").Quiz} quiz
  * @param {(key: string, args?: object) => string} t
+ * @param {object | null} [tutor] the tutor's view (tutorRun's `view()`), or null
  */
-export function cardView(state, quiz, t) {
+export function cardView(state, quiz, t, tutor = null) {
   const title = say(quiz, t, quiz.title);
   if (state.done) {
     return {
@@ -69,10 +95,13 @@ export function cardView(state, quiz, t) {
       done: true,
       score: scoreLine(t, state),
       again: t("quiz-again"),
+      nav: navOf(t, state),
+      review: tutor && tutor.reviewLabel ? tutor.reviewLabel : null,
     };
   }
   const q = quiz.questions[state.index];
-  const answered = state.picked !== null;
+  const answered = isAnswered(state);
+  const correct = correctOf(state, q);
   return {
     screen: "quiz",
     title,
@@ -81,10 +110,13 @@ export function cardView(state, quiz, t) {
     question: say(quiz, t, q.text),
     choices: q.choices.map((text, i) => ({ letter: letter(i), text, mark: markOf(state, q, i) })),
     picked: state.picked,
-    result: answered ? t(state.picked === q.answer ? "quiz-right" : "quiz-wrong") : null,
-    correct: answered ? state.picked === q.answer : null,
+    answered,
+    result: answered ? resultLine(t, correct) : null,
+    correct,
     why: answered ? say(quiz, t, q.why) : null,
-    next: answered ? nextLabel(t, state) : null,
+    next: answered && !state.past ? nextLabel(t, state) : null,
+    nav: navOf(t, state),
+    tutor,
   };
 }
 
@@ -118,6 +150,9 @@ export const ROW = Object.freeze({
   next: "next",
   score: "score",
   again: "again",
+  previous: "previous",
+  forward: "forward",
+  current: "current",
   hint: "hint",
 });
 
@@ -136,6 +171,12 @@ export function quizOfRow(id) {
 /** The row that leads back to the list of quizzes. */
 const backRow = (t) => ({ id: ROW.list, label: t("list-back"), icon: "link", muted: true });
 
+/** The rows to an earlier question and back, where they apply. */
+const navRows = (t, state) =>
+  Object.entries(navOf(t, state))
+    .filter(([, label]) => label)
+    .map(([id, label]) => ({ id, label, icon: "link", muted: true }));
+
 /**
  * The panel's content for a quiz being taken.
  *
@@ -153,11 +194,13 @@ export function panelView(state, quiz, t) {
         backRow(t),
         { id: ROW.score, label: scoreLine(t, state), icon: "info", tone: "success" },
         { id: ROW.again, label: t("quiz-again"), icon: "link" },
+        ...navRows(t, state),
       ],
     };
   }
   const q = quiz.questions[state.index];
-  const answered = state.picked !== null;
+  const answered = isAnswered(state);
+  const correct = correctOf(state, q);
   const tones = { right: "success", wrong: "error" };
   const rows = [
     backRow(t),
@@ -175,16 +218,16 @@ export function panelView(state, quiz, t) {
     }),
   ];
   if (answered) {
-    const correct = state.picked === q.answer;
     rows.push({
       id: ROW.result,
-      label: t(correct ? "quiz-right" : "quiz-wrong"),
+      label: resultLine(t, correct),
       icon: "info",
-      tone: correct ? "success" : "error",
+      ...(correct === null ? {} : { tone: correct ? "success" : "error" }),
     });
     rows.push({ id: ROW.why, label: fit(say(quiz, t, q.why)), icon: "none", muted: true });
-    rows.push({ id: ROW.next, label: nextLabel(t, state), icon: "link" });
+    if (!state.past) rows.push({ id: ROW.next, label: nextLabel(t, state), icon: "link" });
   }
+  rows.push(...navRows(t, state));
   return { title: title.slice(0, 120), subtitle: progressLine(t, state), rows };
 }
 

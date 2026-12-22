@@ -1,6 +1,6 @@
 {
   "id": "example.quiz",
-  "version": "1.1.1",
+  "version": "1.4.0",
   "name": "%tile-name%",
   "description": "%tile-description%",
   "icon": "terminal",
@@ -8,9 +8,26 @@
     {
       "page": "to show the quiz on a borderless card over your panes (or in a window of its own on older Tilefolds)"
     },
-    { "window.overlay": "to draw the grip you drag the quiz card by" },
+    {
+      "window.overlay": "to draw the grip you drag the quiz card by"
+    },
     {
       "window.panel": "to show the quiz in a panel beside your panes, if you choose that in its settings"
+    },
+    {
+      "ai.ask": "to ask Claude about a quiz question with your own Anthropic key, after Tilefold shows you the question"
+    },
+    {
+      "agent.helper": "to start a tutor agent of its own in a background tab, which answers your questions about a quiz without interrupting your agents"
+    },
+    {
+      "agent.ask": "to put your question about a quiz question on Tilefold's ask card, which you send yourself"
+    },
+    {
+      "agent.ask.to": "to address that question to the agent you name with @name"
+    },
+    {
+      "pane.list": "to offer your agents' pane names when you type @"
     }
   ]
 }

@@ -21,7 +21,21 @@
  * everything, so the card and the panel always agree. All text arrives
  * from the tile in the user's language.
  *
+ * Under a question, the tutor's Ask box (when the tile sends one): the
+ * learner types a question and presses Return (Shift+Return for a new
+ * line) or Ask; typing `@` offers the agents' names, as the tile sent
+ * them. Keys typed there are the box's, never the quiz's (1–4, A–D); Esc
+ * there leaves the box. The answer shows as plain text.
+ *
  * Built into page/main.js with `npx @tilefold/tile-tools build`.
+ *
+ * Modified 2026-12-21 (tutor): the Ask box, its @name suggestions and the
+ *   answer (`tutor-ask`, `tutor-names`). Later the same day: the saved
+ *   thread with Clear / Bring back, and "Your questions" after a quiz.
+ * Modified 2026-12-21 (looking back): the ways to an earlier question and
+ *   back (`previous`, `forward`, `current`); "Your questions" during a
+ *   quiz; Next takes the focus only when a question was just answered, so
+ *   typing in the Ask box is never interrupted.
  */
 import { keyAction } from "./keys.js";
 import { createDoubleTaps } from "./taps.js";
@@ -54,8 +68,19 @@ function el(tag, className, text) {
 
 /** Shows one of the card's screens: "list", "asking" or "done". */
 function screen(name) {
-  for (const id of ["list", "asking", "done"]) $(id).hidden = id !== name;
+  for (const id of ["list", "asking", "done", "reviewing"]) $(id).hidden = id !== name;
   $("back").hidden = name === "list";
+  $("nav").hidden = true;
+}
+
+/** Shows the ways to an earlier question and back that apply, with arrows the way the page reads. */
+function drawNav(nav) {
+  const rtl = document.documentElement.dir === "rtl";
+  const [back, on] = rtl ? ["→", "←"] : ["←", "→"];
+  link("previous", nav?.previous && `${back} ${nav.previous}`);
+  link("forward", nav?.forward && `${nav.forward} ${on}`);
+  link("current", nav?.current);
+  $("nav").hidden = !nav || !(nav.previous || nav.forward || nav.current);
 }
 
 /** Draws the list of quizzes. */
@@ -74,44 +99,154 @@ function drawList(v) {
   $("hint").textContent = v.hint;
 }
 
-/** Draws a question: its choices as buttons, marked once one is picked. */
-function drawQuestion(v) {
+/** Draws a question: its choices as buttons, marked once one is picked. `before` was the view shown. */
+function drawQuestion(v, before) {
   screen("asking");
+  drawNav(v.nav);
   $("progress").textContent = v.progress;
   $("question").textContent = v.question;
   $("choices").replaceChildren(
     ...v.choices.map((c, i) => {
       const button = el("button", `choice mark-${c.mark}`);
       button.type = "button";
-      button.disabled = v.picked !== null;
+      button.disabled = v.answered;
       button.append(el("span", "letter", c.letter), el("span", "text", c.text));
       button.addEventListener("click", () => send({ type: "pick", choice: i }));
       return button;
     }),
   );
-  const answered = v.picked !== null;
-  $("answer").hidden = !answered;
-  if (answered) {
+  $("answer").hidden = !v.answered;
+  if (v.answered) {
+    const kind = v.correct === null ? "" : v.correct ? " right" : " wrong";
     $("result").textContent = v.result;
-    $("result").className = v.correct ? "result right" : "result wrong";
+    $("result").className = `result${kind}`;
     $("why").textContent = v.why;
-    $("next").textContent = v.next;
-    $("next").focus({ preventScroll: true });
+    $("next").hidden = !v.next;
+    $("next").textContent = v.next || "";
+    // Only when it was just answered: a redraw never takes the focus from the Ask box.
+    const already = before && before.answered && before.progress === v.progress;
+    if (v.next && !already) $("next").focus({ preventScroll: true });
   }
+}
+
+/** The agents' names the tile sent, for `@`. */
+let names = [];
+/** Whether the names were asked for again since this question showed. */
+let namesAsked = false;
+
+/** The names matching what follows `@` in the box, when it starts with one. */
+function suggestions() {
+  const text = $("tutor-text").value;
+  if (!text.startsWith("@")) return [];
+  const typed = text.slice(1).toLowerCase();
+  if (names.some((n) => typed.startsWith(`${n.toLowerCase()} `))) return [];
+  return names.filter((n) => n.toLowerCase().startsWith(typed.trimStart())).slice(0, 8);
+}
+
+/** Shows the names to pick from, as buttons that put `@name ` in the box. */
+function drawNames() {
+  const list = suggestions();
+  $("tutor-names").hidden = list.length === 0;
+  $("tutor-names").replaceChildren(
+    ...list.map((n) => {
+      const button = el("button", "", `@${n}`);
+      button.type = "button";
+      button.setAttribute("role", "option");
+      button.addEventListener("click", () => {
+        $("tutor-text").value = `@${n} `;
+        $("tutor-text").focus();
+        drawNames();
+      });
+      return button;
+    }),
+  );
+}
+
+/** Draws the tutor under a question, or hides it. */
+function drawTutor(t) {
+  $("tutor").hidden = !t;
+  if (!t) return;
+  $("tutor-label").textContent = t.label;
+  $("tutor-text").placeholder = t.placeholder;
+  $("tutor-send").textContent = t.send;
+  $("tutor-send").disabled = t.status === "asking";
+  $("tutor-hint").textContent = t.hint || "";
+  $("tutor-note").textContent = t.note || "";
+  names = Array.isArray(t.names) ? t.names.filter((n) => typeof n === "string") : [];
+  $("tutor-thread").replaceChildren(...exchanges(t.thread));
+  // The question on its way, until its answer joins the thread.
+  $("tutor-asked").hidden = !t.asked;
+  $("tutor-asked").textContent = t.asked || "";
+  link("tutor-clear", t.clear);
+  link("tutor-restore", t.restore);
+  link("tutor-review", t.reviewLabel);
+  drawNames();
+}
+
+/** A button shown with `text`, hidden without. */
+function link(id, text) {
+  $(id).hidden = !text;
+  $(id).textContent = text || "";
+}
+
+/** Exchanges as blocks: what was asked, who answered, and the answer, all as text. */
+function exchanges(list) {
+  return (Array.isArray(list) ? list : []).map((x) => {
+    const block = el("div", "tutor-exchange");
+    block.append(
+      el("p", "tutor-asked", x.ask),
+      el("p", "tutor-from", x.from),
+      el("p", "tutor-answer", x.answer),
+    );
+    for (const p of block.children) p.dir = p.className === "tutor-from" ? "" : "auto";
+    return block;
+  });
+}
+
+/** Draws "Your questions": every question asked about, with its exchanges. */
+function drawReview(v) {
+  screen("reviewing");
+  $("progress").textContent = v.title;
+  $("review-items").replaceChildren(
+    ...(Array.isArray(v.items) ? v.items : []).map((item) => {
+      const section = el("section", "review-item");
+      section.append(el("h2", "review-question", item.question), ...exchanges(item.exchanges));
+      return section;
+    }),
+  );
+  $("review-empty").textContent = v.empty || "";
+  $("review-back").textContent = v.back;
+  link("review-clear", v.clearAll);
+  link("review-restore", v.restoreAll);
+}
+
+/** Sends what is in the box to the tutor, and empties it. */
+function askTutor() {
+  const text = $("tutor-text").value.trim();
+  if (!text || $("tutor-send").disabled) return;
+  send({ type: "tutor-ask", text });
+  $("tutor-text").value = "";
+  drawNames();
 }
 
 /** Draws the view the tile sent. */
 function draw(v) {
+  const before = view && view.screen === "quiz" && !view.done ? view : null;
+  if (v.progress !== before?.progress) namesAsked = false;
   view = v;
   if (v.screen === "list") return drawList(v);
+  if (v.screen === "review") return drawReview(v);
   if (v.done) {
     screen("done");
     $("progress").textContent = v.title;
     $("score").textContent = v.score;
     $("again").textContent = v.again;
+    link("review", v.review);
+    drawNav(v.nav);
     return;
   }
-  drawQuestion(v);
+  drawQuestion(v, before);
+  drawTutor(v.tutor || null);
 }
 
 /** Draws the card light or dark. */
@@ -218,8 +353,43 @@ document.querySelector("header").addEventListener("pointerup", (e) => {
 });
 follow($("resize"), "resize", ["dw", "dh"]);
 darkScheme.addEventListener("change", () => send({ type: "scheme", scheme: scheme() }));
+for (const id of ["previous", "forward", "current"]) {
+  $(id).addEventListener("click", () => send({ type: id }));
+}
+$("tutor-review").addEventListener("click", () => send({ type: "tutor-review" }));
+$("tutor-clear").addEventListener("click", () => send({ type: "tutor-clear" }));
+$("tutor-restore").addEventListener("click", () => send({ type: "tutor-restore" }));
+$("review").addEventListener("click", () => send({ type: "tutor-review" }));
+$("review-back").addEventListener("click", () => send({ type: "tutor-review-close" }));
+$("review-clear").addEventListener("click", () => send({ type: "tutor-clear-all" }));
+$("review-restore").addEventListener("click", () => send({ type: "tutor-restore-all" }));
+$("tutor").addEventListener("submit", (e) => {
+  e.preventDefault();
+  askTutor();
+});
+$("tutor-text").addEventListener("input", () => {
+  // The first @ asks the tile for the agents' names as they are now.
+  if (!namesAsked && $("tutor-text").value.startsWith("@")) {
+    namesAsked = true;
+    send({ type: "tutor-names" });
+  }
+  drawNames();
+});
+$("tutor-text").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    askTutor();
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    $("tutor-text").blur();
+  }
+});
 document.addEventListener("keydown", (e) => {
-  const action = keyAction(e, view);
+  // Keys typed in the Ask box are the box's, never the quiz's.
+  if (e.target instanceof Element && e.target.closest("#tutor")) return;
+  // Enter on a button presses that button.
+  if (e.key === "Enter" && e.target instanceof Element && e.target.closest("button")) return;
+  const action = keyAction(e, view, document.documentElement.dir === "rtl");
   if (!action) return;
   e.preventDefault();
   send(action);

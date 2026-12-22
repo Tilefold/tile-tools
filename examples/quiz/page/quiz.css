@@ -11,6 +11,11 @@
  * as the tile says (`data-theme`, which follows the Appearance setting or
  * the user's switch). A color for right and wrong answers never stands
  * alone: the result line says it in words too.
+ *
+ * Modified 2026-12-21 (tutor): the Ask box under a question, its @name
+ *   suggestions, and the answer. Later the same day: the saved thread,
+ *   Clear / Bring back, and the "Your questions" review.
+ * Modified 2026-12-21 (looking back): the ways to an earlier question.
  */
 :root {
   color-scheme: light;
@@ -289,4 +294,177 @@ body[data-docked] .resize {
   .choice {
     transition: background-color 120ms ease;
   }
+}
+
+/* The tutor: the Ask box under a question, and the answer. */
+.tutor {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.tutor-label {
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.tutor-row {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.tutor-row textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--choice);
+  color: var(--fg);
+  font: inherit;
+}
+
+.tutor-row textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tutor-row button {
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tutor-row button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tutor-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tutor-names button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: var(--choice);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+
+.tutor-names button:hover,
+.tutor-names button:focus-visible {
+  background: var(--choice-hover);
+}
+
+.tutor-hint,
+.tutor-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.tutor-hint:empty,
+.tutor-note:empty {
+  display: none;
+}
+
+.tutor-thread,
+.review-items {
+  display: grid;
+  gap: 8px;
+}
+
+.tutor-exchange {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--choice);
+}
+
+.tutor-tools,
+.review-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85em;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.secondary {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 12px;
+  background: var(--choice);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.review {
+  display: grid;
+  gap: 12px;
+}
+
+.review-question {
+  font-size: 1em;
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.tutor-asked {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+  white-space: pre-wrap;
+}
+
+.tutor-from {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.tutor-answer {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* To an earlier question, and back to the one the user is on. */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 8px;
+}
+
+.nav[hidden] {
+  display: none;
 }

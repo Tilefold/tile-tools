@@ -38,15 +38,27 @@
  *
  * Modified 2026-11-08 (one tab or every tab): "Show on"; opening the card
  *   from another tab brings it here.
+ * Modified 2026-12-21 (tutor): the learner asks about a question from the
+ *   card (tutorRun.js): the view carries the tutor's, the page's
+ *   `tutor-ask` and `tutor-names` go to it, another question resets it,
+ *   agents hand answers back with `tutor-answer` and can't remove quizzes
+ *   while one is awaited; "Quiz: Show the tutor". The page's setup message
+ *   moved to setup.js. Later the same day (saved conversations): the
+ *   review of every thread ("Your questions") shows in place of the quiz.
+ * Modified 2026-12-21 (looking back): the quiz being taken moved to
+ *   take.js, which also looks back at answered questions (the page's
+ *   `previous`, `forward` and `current`, and the panel's rows).
  */
 import { createAgentCommands, AGENT_COMMANDS } from "./agent.js";
 import { createCard } from "./card.js";
-import { BUILTIN_ID, visible, withBest, withBuiltin } from "./library.js";
+import { visible } from "./library.js";
 import { createLook } from "./look.js";
 import { isMovable, placeOf, showsAt } from "./place.js";
-import { nextQuestion, pickChoice, startQuiz } from "./quiz.js";
 import { COMMANDS, cornerSetting, showAsSetting, showOnSetting } from "./settings.js";
+import { setupMessage } from "./setup.js";
 import { createStore } from "./store.js";
+import { createTaking } from "./take.js";
+import { createTutor } from "./tutorRun.js";
 import {
   ROW,
   cardView,
@@ -56,6 +68,9 @@ import {
   panelView,
   quizOfRow,
 } from "./view.js";
+
+/** Steps through the quiz the page or a panel row may ask for, by name. */
+const STEPS = new Set([ROW.next, ROW.previous, ROW.forward, ROW.current]);
 
 /** @param {any} tf */
 export function runQuiz(tf) {
@@ -70,13 +85,16 @@ export function runQuiz(tf) {
       .catch(warn);
   const store = createStore(tf);
   const look = createLook(tf, store);
+  const tutor = createTutor(tf, {
+    current: () => taking.shown(),
+    progress: () => taking.progress(),
+    render: () => render(),
+    audit,
+  });
+  /** The quiz being taken, and the library's index. */
+  const taking = createTaking({ store, tutor, render: () => render(), audit });
 
   let loaded = false;
-  /** The library's index, the built-in quiz included. */
-  let index = [];
-  /** The quiz being taken and where the user is in it, or null on the list. */
-  let quiz = null;
-  let state = null;
   /** Where the quiz shows now: "card", "side", "window", "panel", or null when closed. */
   let where = null;
   /** The card or the dock, as the user last moved it (until the setting changes). */
@@ -96,29 +114,13 @@ export function runQuiz(tf) {
       })
     : null;
 
-  const loadIndex = async () => withBuiltin(await store.index());
-  const saveIndex = async (next) => {
-    index = next;
-    await store.saveIndex(next);
-  };
-
-  /** Takes the quiz `id`, at its saved progress; the list when it's gone. */
-  const select = async (id) => {
-    const entry = visible(index).find((e) => e.id === id);
-    const q = entry ? await store.quiz(id) : null;
-    quiz = q;
-    state = q ? await store.progress(id, q.questions.length) : null;
-    await store.saveCurrent(q ? id : null);
-    return !!q;
-  };
-
   /** Reads what was kept, once. */
   const load = async () => {
     if (loaded) return;
     loaded = true;
-    index = await loadIndex();
+    await taking.loadIndex();
     const current = await store.current();
-    if (current) await select(current);
+    if (current) await taking.select(current);
     chosen = await store.placement();
     await look.load();
     await card?.load();
@@ -135,22 +137,22 @@ export function runQuiz(tf) {
 
   /** Shows the current screen wherever the quiz is showing. */
   const render = async () => {
+    const shown = taking.shown();
+    const list = () => visible(taking.index());
     if (where === "panel") {
-      const content = quiz ? panelView(state, quiz, tf.t) : listPanelView(visible(index), tf.t);
+      const content = shown
+        ? panelView(shown.state, shown.quiz, tf.t)
+        : listPanelView(list(), tf.t);
       // "Show on" the tab where it was opened: the panel keeps to that tab too.
       await tf.panel.show({ ...content, perTab: showOnSetting(tf.settings) === "tab" });
     } else if (where) {
-      const view = quiz ? cardView(state, quiz, tf.t) : listCardView(visible(index), tf.t);
+      const view = tutor.reviewing()
+        ? tutor.reviewView()
+        : shown
+          ? cardView(shown.state, shown.quiz, tf.t, tutor.view())
+          : listCardView(list(), tf.t);
       await post({ do: "show", view });
     }
-  };
-
-  /** Saves the quiz's new state and shows it. */
-  const update = async (next) => {
-    if (!quiz || next === state) return;
-    state = next;
-    await store.saveProgress(quiz.id, state);
-    await render();
   };
 
   /** Shows the page on the floating card (or in a window where it can't float). */
@@ -227,10 +229,7 @@ export function runQuiz(tf) {
   /** Shows the list of quizzes, opening the quiz if it's closed. */
   const showList = async () => {
     await load();
-    index = await loadIndex();
-    quiz = null;
-    state = null;
-    await store.saveCurrent(null);
+    await taking.leave();
     if (where) await render();
     else await open();
   };
@@ -238,7 +237,7 @@ export function runQuiz(tf) {
   /** Takes quiz `id` from the list. */
   const openQuiz = async (id) => {
     await load();
-    if (!(await select(String(id)))) return render();
+    if (!(await taking.select(String(id)))) return render();
     if (where) await render();
     else await open();
   };
@@ -246,32 +245,7 @@ export function runQuiz(tf) {
   /** Starts the quiz being taken over (the built-in one from the list). */
   const restart = async () => {
     await load();
-    if (!quiz) await select(BUILTIN_ID);
-    if (!quiz) return;
-    await update(startQuiz(quiz.questions.length));
-    audit("restarted", { quiz: quiz.id });
-    if (!where) await open();
-  };
-
-  /** The user picked choice `i` for the current question. */
-  const pick = async (i) => {
-    if (!quiz) return;
-    const n = state.index + 1;
-    const { state: next, correct } = pickChoice(state, quiz.questions, i);
-    if (correct === null) return;
-    await update(next);
-    audit("answered", { quiz: quiz.id, question: n, correct });
-  };
-
-  /** The user moved on from an answered question. */
-  const next = async () => {
-    if (!quiz) return;
-    const after = nextQuestion(state);
-    // Nothing to do (not answered yet, or already over): nothing to record.
-    if (after === state) return;
-    if (after.done) await saveIndex(withBest(index, quiz.id, after.score));
-    await update(after);
-    if (after.done) audit("finished", { quiz: quiz.id, score: after.score, total: after.total });
+    if ((await taking.restart()) && !where) await open();
   };
 
   /** Draws the card as it looks now (light or dark, Tilefold's colors). */
@@ -293,26 +267,8 @@ export function runQuiz(tf) {
     if (!m || typeof m !== "object") return;
     if (m.type === "hello") {
       look.systemIs(m.scheme);
-      await post({
-        do: "setup",
-        lang: tf.t("page-lang"),
-        dir: tf.t("page-dir"),
-        theme: look.mode(),
-        // Tilefold's theme draws the page: its own light and dark step aside.
-        themed: look.follows(),
-        // Only the floating card moves and resizes from the page.
-        docked: where === "card",
-        // Which way it can move: to the dock from the card, back from the dock.
-        place: where === "card" && canSide() ? "card" : where === "side" ? "side" : null,
-        labels: {
-          close: tf.t("page-close"),
-          list: tf.t("list-back"),
-          theme: tf.t("page-theme"),
-          resize: tf.t("page-resize"),
-          dock: tf.t("page-dock"),
-          float: tf.t("page-float"),
-        },
-      });
+      const o = { theme: look.mode(), themed: look.follows(), where, canSide: canSide() };
+      await post(setupMessage(tf, o));
       await card?.redraw();
       return render();
     }
@@ -320,8 +276,9 @@ export function runQuiz(tf) {
       look.systemIs(m.scheme);
       return applyLook();
     }
-    if (m.type === "pick") return pick(Number(m.choice));
-    if (m.type === "next") return next();
+    if (await tutor.hear(m)) return;
+    if (m.type === "pick") return taking.pick(Number(m.choice));
+    if (STEPS.has(m.type)) return taking[m.type]();
     if (m.type === "again") return restart();
     if (m.type === "list") return showList();
     if (m.type === "open-quiz") return openQuiz(m.id);
@@ -336,11 +293,11 @@ export function runQuiz(tf) {
   const clicked = async (e) => {
     if (where !== "panel" || !e || e.action !== "activate") return;
     const choice = choiceOfRow(e.row);
-    if (choice !== null) return pick(choice);
+    if (choice !== null) return taking.pick(choice);
     const id = quizOfRow(e.row);
     if (id !== null) return openQuiz(id);
     if (e.row === ROW.list) return showList();
-    if (e.row === ROW.next) return next();
+    if (STEPS.has(e.row)) return taking[e.row]();
     if (e.row === ROW.again) return restart();
   };
 
@@ -348,15 +305,17 @@ export function runQuiz(tf) {
     store,
     loadIndex: async () => {
       await load();
-      return index;
+      return taking.index();
     },
-    saveIndex,
+    saveIndex: taking.saveIndex,
     // Shows the list only when the quiz is closed: never pulls the user out of a quiz.
     revealList: async () => (where ? undefined : showList()),
     // The list on show takes in what an agent changed.
-    changed: async () => (where && !quiz ? render() : undefined),
+    changed: async () => (where && !taking.quiz() ? render() : undefined),
     audit,
     now: () => Date.now(),
+    busy: () => tutor.waiting(),
+    tutorAnswer: (input) => tutor.answer(input),
   });
 
   /** Runs a handler's work in the background, so the handler returns at once. */
@@ -376,6 +335,7 @@ export function runQuiz(tf) {
       await load();
       await card?.reset("command");
     },
+    "show-tutor": () => tutor.show(),
   };
   for (const c of COMMANDS) {
     tf.command(
@@ -489,5 +449,5 @@ export function runQuiz(tf) {
     }),
   );
 
-  return { state: () => ({ where, quiz: quiz?.id ?? null, state }) };
+  return { state: () => ({ where, ...taking.shown() }) };
 }

@@ -21,12 +21,26 @@
  * everything, so the card and the panel always agree. All text arrives
  * from the tile in the user's language.
  *
+ * Under a question, the tutor's Ask box (when the tile sends one): the
+ * learner types a question and presses Return (Shift+Return for a new
+ * line) or Ask; typing `@` offers the agents' names, as the tile sent
+ * them. Keys typed there are the box's, never the quiz's (1–4, A–D); Esc
+ * there leaves the box. The answer shows as plain text.
+ *
  * Built into page/main.js with `npx @tilefold/tile-tools build`.
+ *
+ * Modified 2026-12-21 (tutor): the Ask box, its @name suggestions and the
+ *   answer (`tutor-ask`, `tutor-names`). Later the same day: the saved
+ *   thread with Clear / Bring back, and "Your questions" after a quiz.
+ * Modified 2026-12-21 (looking back): the ways to an earlier question and
+ *   back (`previous`, `forward`, `current`); "Your questions" during a
+ *   quiz; Next takes the focus only when a question was just answered, so
+ *   typing in the Ask box is never interrupted.
  */
 // Built by @tilefold/tile-tools from page-src/main.js. Edit the sources, then rebuild.
 (() => {
   // page-src/keys.js
-  function keyAction(e, view2) {
+  function keyAction(e, view2, rtl = false) {
     if (!e || e.ctrlKey || e.altKey || e.metaKey) return null;
     if (e.key === "Escape") return { type: "close" };
     if (!view2) return null;
@@ -35,6 +49,11 @@
       const quiz = Array.isArray(view2.quizzes) ? view2.quizzes[n] : void 0;
       return quiz ? { type: "open-quiz", id: quiz.id } : null;
     }
+    const nav = view2.nav || {};
+    if (e.key === (rtl ? "ArrowRight" : "ArrowLeft"))
+      return nav.previous ? { type: "previous" } : null;
+    if (e.key === (rtl ? "ArrowLeft" : "ArrowRight")) return nav.forward ? { type: "forward" } : null;
+    if (nav.current) return e.key === "Enter" ? { type: "current" } : null;
     if (view2.done) return e.key === "Enter" ? { type: "again" } : null;
     if (view2.picked !== null && view2.picked !== void 0) {
       return e.key === "Enter" ? { type: "next" } : null;
@@ -91,8 +110,17 @@
     return node;
   }
   function screen(name) {
-    for (const id of ["list", "asking", "done"]) $(id).hidden = id !== name;
+    for (const id of ["list", "asking", "done", "reviewing"]) $(id).hidden = id !== name;
     $("back").hidden = name === "list";
+    $("nav").hidden = true;
+  }
+  function drawNav(nav) {
+    const rtl = document.documentElement.dir === "rtl";
+    const [back, on] = rtl ? ["\u2192", "\u2190"] : ["\u2190", "\u2192"];
+    link("previous", nav?.previous && `${back} ${nav.previous}`);
+    link("forward", nav?.forward && `${nav.forward} ${on}`);
+    link("current", nav?.current);
+    $("nav").hidden = !nav || !(nav.previous || nav.forward || nav.current);
   }
   function drawList(v) {
     screen("list");
@@ -108,41 +136,132 @@
     );
     $("hint").textContent = v.hint;
   }
-  function drawQuestion(v) {
+  function drawQuestion(v, before) {
     screen("asking");
+    drawNav(v.nav);
     $("progress").textContent = v.progress;
     $("question").textContent = v.question;
     $("choices").replaceChildren(
       ...v.choices.map((c, i) => {
         const button = el("button", `choice mark-${c.mark}`);
         button.type = "button";
-        button.disabled = v.picked !== null;
+        button.disabled = v.answered;
         button.append(el("span", "letter", c.letter), el("span", "text", c.text));
         button.addEventListener("click", () => send({ type: "pick", choice: i }));
         return button;
       })
     );
-    const answered = v.picked !== null;
-    $("answer").hidden = !answered;
-    if (answered) {
+    $("answer").hidden = !v.answered;
+    if (v.answered) {
+      const kind = v.correct === null ? "" : v.correct ? " right" : " wrong";
       $("result").textContent = v.result;
-      $("result").className = v.correct ? "result right" : "result wrong";
+      $("result").className = `result${kind}`;
       $("why").textContent = v.why;
-      $("next").textContent = v.next;
-      $("next").focus({ preventScroll: true });
+      $("next").hidden = !v.next;
+      $("next").textContent = v.next || "";
+      const already = before && before.answered && before.progress === v.progress;
+      if (v.next && !already) $("next").focus({ preventScroll: true });
     }
   }
+  var names = [];
+  var namesAsked = false;
+  function suggestions() {
+    const text = $("tutor-text").value;
+    if (!text.startsWith("@")) return [];
+    const typed = text.slice(1).toLowerCase();
+    if (names.some((n) => typed.startsWith(`${n.toLowerCase()} `))) return [];
+    return names.filter((n) => n.toLowerCase().startsWith(typed.trimStart())).slice(0, 8);
+  }
+  function drawNames() {
+    const list = suggestions();
+    $("tutor-names").hidden = list.length === 0;
+    $("tutor-names").replaceChildren(
+      ...list.map((n) => {
+        const button = el("button", "", `@${n}`);
+        button.type = "button";
+        button.setAttribute("role", "option");
+        button.addEventListener("click", () => {
+          $("tutor-text").value = `@${n} `;
+          $("tutor-text").focus();
+          drawNames();
+        });
+        return button;
+      })
+    );
+  }
+  function drawTutor(t) {
+    $("tutor").hidden = !t;
+    if (!t) return;
+    $("tutor-label").textContent = t.label;
+    $("tutor-text").placeholder = t.placeholder;
+    $("tutor-send").textContent = t.send;
+    $("tutor-send").disabled = t.status === "asking";
+    $("tutor-hint").textContent = t.hint || "";
+    $("tutor-note").textContent = t.note || "";
+    names = Array.isArray(t.names) ? t.names.filter((n) => typeof n === "string") : [];
+    $("tutor-thread").replaceChildren(...exchanges(t.thread));
+    $("tutor-asked").hidden = !t.asked;
+    $("tutor-asked").textContent = t.asked || "";
+    link("tutor-clear", t.clear);
+    link("tutor-restore", t.restore);
+    link("tutor-review", t.reviewLabel);
+    drawNames();
+  }
+  function link(id, text) {
+    $(id).hidden = !text;
+    $(id).textContent = text || "";
+  }
+  function exchanges(list) {
+    return (Array.isArray(list) ? list : []).map((x) => {
+      const block = el("div", "tutor-exchange");
+      block.append(
+        el("p", "tutor-asked", x.ask),
+        el("p", "tutor-from", x.from),
+        el("p", "tutor-answer", x.answer)
+      );
+      for (const p of block.children) p.dir = p.className === "tutor-from" ? "" : "auto";
+      return block;
+    });
+  }
+  function drawReview(v) {
+    screen("reviewing");
+    $("progress").textContent = v.title;
+    $("review-items").replaceChildren(
+      ...(Array.isArray(v.items) ? v.items : []).map((item) => {
+        const section = el("section", "review-item");
+        section.append(el("h2", "review-question", item.question), ...exchanges(item.exchanges));
+        return section;
+      })
+    );
+    $("review-empty").textContent = v.empty || "";
+    $("review-back").textContent = v.back;
+    link("review-clear", v.clearAll);
+    link("review-restore", v.restoreAll);
+  }
+  function askTutor() {
+    const text = $("tutor-text").value.trim();
+    if (!text || $("tutor-send").disabled) return;
+    send({ type: "tutor-ask", text });
+    $("tutor-text").value = "";
+    drawNames();
+  }
   function draw(v) {
+    const before = view && view.screen === "quiz" && !view.done ? view : null;
+    if (v.progress !== before?.progress) namesAsked = false;
     view = v;
     if (v.screen === "list") return drawList(v);
+    if (v.screen === "review") return drawReview(v);
     if (v.done) {
       screen("done");
       $("progress").textContent = v.title;
       $("score").textContent = v.score;
       $("again").textContent = v.again;
+      link("review", v.review);
+      drawNav(v.nav);
       return;
     }
-    drawQuestion(v);
+    drawQuestion(v, before);
+    drawTutor(v.tutor || null);
   }
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
@@ -229,8 +348,40 @@
   });
   follow($("resize"), "resize", ["dw", "dh"]);
   darkScheme.addEventListener("change", () => send({ type: "scheme", scheme: scheme() }));
+  for (const id of ["previous", "forward", "current"]) {
+    $(id).addEventListener("click", () => send({ type: id }));
+  }
+  $("tutor-review").addEventListener("click", () => send({ type: "tutor-review" }));
+  $("tutor-clear").addEventListener("click", () => send({ type: "tutor-clear" }));
+  $("tutor-restore").addEventListener("click", () => send({ type: "tutor-restore" }));
+  $("review").addEventListener("click", () => send({ type: "tutor-review" }));
+  $("review-back").addEventListener("click", () => send({ type: "tutor-review-close" }));
+  $("review-clear").addEventListener("click", () => send({ type: "tutor-clear-all" }));
+  $("review-restore").addEventListener("click", () => send({ type: "tutor-restore-all" }));
+  $("tutor").addEventListener("submit", (e) => {
+    e.preventDefault();
+    askTutor();
+  });
+  $("tutor-text").addEventListener("input", () => {
+    if (!namesAsked && $("tutor-text").value.startsWith("@")) {
+      namesAsked = true;
+      send({ type: "tutor-names" });
+    }
+    drawNames();
+  });
+  $("tutor-text").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      askTutor();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      $("tutor-text").blur();
+    }
+  });
   document.addEventListener("keydown", (e) => {
-    const action = keyAction(e, view);
+    if (e.target instanceof Element && e.target.closest("#tutor")) return;
+    if (e.key === "Enter" && e.target instanceof Element && e.target.closest("button")) return;
+    const action = keyAction(e, view, document.documentElement.dir === "rtl");
     if (!action) return;
     e.preventDefault();
     send(action);

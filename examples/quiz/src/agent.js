@@ -23,6 +23,10 @@
  * agent instead. Each change is recorded in the tile's activity log
  * (`quiz-added`, `quiz-removed`, `quiz-restored`), with the quiz's id and
  * size, never its text.
+ *
+ * Modified 2026-12-21 (tutor): `tutor-answer` takes `{ id, answer }`, an
+ *   agent's answer to the learner's question (tutorRun checks the id), and
+ *   `remove-quiz` waits while an agent's answer is awaited (`busy`).
  */
 import {
   BUILTIN_ID,
@@ -55,6 +59,12 @@ export const AGENT_COMMANDS = [
     title: "cmd-restore-quiz",
     input: "{ id }: a removed quiz from list-quizzes to bring back",
   },
+  {
+    id: "tutor-answer",
+    title: "cmd-tutor-answer",
+    input:
+      "{ id, answer }: your answer to the learner's question about a quiz question, with the id you were given; only when the Quiz asked you",
+  },
 ];
 
 /** An error whose message tells the agent what to do. */
@@ -79,6 +89,8 @@ function idOf(input) {
  *   changed: () => Promise<void>,
  *   audit: (action: string, details: object) => void,
  *   now: () => number,
+ *   busy?: () => boolean,
+ *   tutorAnswer?: (input: unknown) => Promise<object>,
  * }} o
  */
 export function createAgentCommands(tf, o) {
@@ -126,6 +138,9 @@ export function createAgentCommands(tf, o) {
     async "remove-quiz"(input) {
       if (input === null || input === undefined) return howTo();
       const id = idOf(input);
+      if (o.busy?.()) {
+        throw refuse("The learner is waiting for a tutor's answer; quizzes can't be removed now.");
+      }
       const index = await o.loadIndex();
       const entry = index.find((e) => e.id === id && !e.removed);
       if (!entry) throw refuse(`No quiz "${id}". Use list-quizzes to see the ids.`);
@@ -147,6 +162,12 @@ export function createAgentCommands(tf, o) {
       o.audit("quiz-restored", { quiz: id });
       await o.changed();
       return { restored: id };
+    },
+
+    async "tutor-answer"(input) {
+      if (input === null || input === undefined) return howTo();
+      if (!o.tutorAnswer) throw refuse("No question is waiting; nothing was shown.");
+      return o.tutorAnswer(input);
     },
   };
 }

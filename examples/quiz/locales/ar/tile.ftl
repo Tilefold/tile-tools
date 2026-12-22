@@ -62,3 +62,57 @@ page-float = اجعلها عائمة فوق الأجزاء
 setting-show-on = العرض في
 setting-show-on-tab = علامة التبويب التي فُتح فيها
 setting-show-on-all = كل علامات التبويب
+
+# The tutor: asking about a question.
+cmd-show-tutor = الاختبار: إظهار المعلّم
+cmd-tutor-answer = الاختبار: إعادة إجابة المعلّم (لوكلاء الذكاء الاصطناعي)
+setting-tutor = من يجيب عن أسئلتك
+setting-tutor-auto = Claude بمفتاح Anthropic الخاص بك، وإلا فوكيلك المعلّم
+setting-tutor-agent = وكيلك المعلّم دائمًا
+setting-tutor-off = لا أحد (بلا مربع سؤال)
+setting-tutor-agent-pick = وكيلك المعلّم
+tutor-label = اسأل عن هذا السؤال
+tutor-placeholder = اطرح سؤالًا عنه…
+tutor-placeholder-named = اطرح سؤالًا، أو ‎@الاسم لتسأل أحد وكلائك…
+tutor-send = اسأل
+tutor-hint-before = تلميحات فقط حتى تجيب.
+tutor-asking = جارٍ سؤال { $who }…
+tutor-waiting = في انتظار { $who }…
+tutor-card = السؤال على بطاقة السؤال في Tilefold: اضغط Return هناك لإرساله إلى { $who }.
+tutor-from = يقول { $who }:
+tutor-claude = Claude
+tutor-tutor = معلّمك
+tutor-about = سؤال في الاختبار
+tutor-not-sent = لم يُرسل.
+tutor-no-key = أضف مفتاح Anthropic في الإعدادات ← الذكاء الاصطناعي، أو اختر وكيلك المعلّم في إعدادات الاختبار.
+tutor-no-agent = لا يوجد وكيل هنا باسم “{ $name }”.
+tutor-ambiguous = يوجد أكثر من وكيل باسم “{ $name }”. غيّر اسم أحدهم ثم اسأل مجددًا.
+tutor-busy = بطاقة السؤال في Tilefold مفتوحة بالفعل: أرسلها أو أغلقها أولًا.
+tutor-needs-update = يحتاج سؤال وكيل باسمه إلى Tilefold 0.1.72 أو أحدث.
+tutor-not-allowed = اسمح للاختبار بسؤال الوكلاء في الإعدادات ← البلاطات.
+tutor-helper-busy = معلّمك مشغول. حاول بعد لحظة.
+tutor-helper-typing = أنت تكتب في علامة تبويب معلّمك. حاول عندما تنتهي.
+tutor-helper-not-started = لم يبدأ معلّمك. شغّل “الاختبار: إظهار المعلّم” لتنظر إلى علامة تبويبه.
+tutor-failed = تعذّر على المعلّم الإجابة الآن. حاول لاحقًا.
+ai-language = العربية
+
+# Saved tutor conversations.
+setting-tutor-save = الاحتفاظ بأسئلتك والإجابات
+setting-tutor-save-on = نعم، مع كل سؤال في الاختبار
+setting-tutor-save-off = لا، فقط حتى تنتقل
+tutor-clear = مسح
+tutor-restore = استعادة
+tutor-clear-all = مسح الكل
+tutor-restore-all = استعادة
+tutor-review = أسئلتك
+tutor-review-title = أسئلتك · { $quiz }
+tutor-review-question = السؤال { $n }: { $question }
+tutor-review-empty = لا توجد أسئلة محفوظة لهذا الاختبار.
+tutor-review-back = رجوع
+
+# Looking back at answered questions.
+quiz-previous = السؤال السابق
+quiz-forward = السؤال التالي
+quiz-current = العودة إلى حيث كنت
+quiz-looking-back = مراجعة · { $n } من { $total }
+quiz-past-unknown = الإجابة الصحيحة مميّزة. لم يُحفظ اختيارك.

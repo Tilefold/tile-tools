@@ -62,3 +62,57 @@ page-float = Float over the panes
 setting-show-on = Show on
 setting-show-on-tab = The tab where it was opened
 setting-show-on-all = Every tab
+
+# The tutor: asking about a question.
+cmd-show-tutor = Quiz: Show the tutor
+cmd-tutor-answer = Quiz: Hand back a tutor's answer (for AI agents)
+setting-tutor = Who answers your questions
+setting-tutor-auto = Claude with your Anthropic key, else your tutor agent
+setting-tutor-agent = Always your tutor agent
+setting-tutor-off = Nobody (no Ask box)
+setting-tutor-agent-pick = Your tutor agent
+tutor-label = Ask about this question
+tutor-placeholder = Ask a question about it…
+tutor-placeholder-named = Ask a question, or @name to ask one of your agents…
+tutor-send = Ask
+tutor-hint-before = Hints only until you answer.
+tutor-asking = Asking { $who }…
+tutor-waiting = Waiting for { $who }…
+tutor-card = The question is on Tilefold's ask card: press Return there to send it to { $who }.
+tutor-from = { $who } says:
+tutor-claude = Claude
+tutor-tutor = Your tutor
+tutor-about = a question in the Quiz
+tutor-not-sent = Not sent.
+tutor-no-key = Add your Anthropic key in Settings → AI, or choose your tutor agent in the Quiz's settings.
+tutor-no-agent = No agent here is named “{ $name }”.
+tutor-ambiguous = More than one agent is named “{ $name }”. Rename one, then ask again.
+tutor-busy = Tilefold's ask card is already open: send or close it first.
+tutor-needs-update = Asking an agent by name needs Tilefold 0.1.72 or later.
+tutor-not-allowed = Allow the Quiz to ask agents in Settings → Tiles.
+tutor-helper-busy = Your tutor is busy. Try again in a moment.
+tutor-helper-typing = You're typing in your tutor's tab. Try again when you're done.
+tutor-helper-not-started = Your tutor didn't start. Run “Quiz: Show the tutor” to look at its tab.
+tutor-failed = The tutor couldn't answer just now. Try again later.
+ai-language = English
+
+# Saved tutor conversations.
+setting-tutor-save = Keep your questions and answers
+setting-tutor-save-on = Yes, with each quiz question
+setting-tutor-save-off = No, only until you move on
+tutor-clear = Clear
+tutor-restore = Bring back
+tutor-clear-all = Clear all
+tutor-restore-all = Bring back
+tutor-review = Your questions
+tutor-review-title = Your questions · { $quiz }
+tutor-review-question = Question { $n }: { $question }
+tutor-review-empty = No questions saved for this quiz.
+tutor-review-back = Back
+
+# Looking back at answered questions.
+quiz-previous = Previous question
+quiz-forward = Next question
+quiz-current = Back to where I was
+quiz-looking-back = Looking back · { $n } of { $total }
+quiz-past-unknown = The right answer is marked. Your pick wasn't kept.

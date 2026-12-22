@@ -62,3 +62,57 @@ page-float = ペインの上に浮かせる
 setting-show-on = 表示する場所
 setting-show-on-tab = 開いたタブ
 setting-show-on-all = すべてのタブ
+
+# The tutor: asking about a question.
+cmd-show-tutor = クイズ: チューターを表示
+cmd-tutor-answer = クイズ: チューターの回答を返す（AI エージェント用）
+setting-tutor = 質問に答える人
+setting-tutor-auto = Anthropic キーがあれば Claude、なければチューターエージェント
+setting-tutor-agent = 常にチューターエージェント
+setting-tutor-off = なし（質問欄を出さない）
+setting-tutor-agent-pick = チューターエージェント
+tutor-label = この問題について質問
+tutor-placeholder = この問題について質問する…
+tutor-placeholder-named = 質問を入力、または @名前 でエージェントに質問…
+tutor-send = 質問
+tutor-hint-before = 回答するまではヒントのみです。
+tutor-asking = { $who } に質問中…
+tutor-waiting = { $who } を待っています…
+tutor-card = 質問は Tilefold の質問カードにあります。そこで Return を押して { $who } に送ってください。
+tutor-from = { $who } の回答:
+tutor-claude = Claude
+tutor-tutor = チューター
+tutor-about = クイズの問題
+tutor-not-sent = 送信しませんでした。
+tutor-no-key = 設定 → AI で Anthropic キーを追加するか、クイズの設定でチューターエージェントを選んでください。
+tutor-no-agent = 「{ $name }」という名前のエージェントはいません。
+tutor-ambiguous = 「{ $name }」という名前のエージェントが複数います。どれかの名前を変えてから、もう一度質問してください。
+tutor-busy = Tilefold の質問カードがすでに開いています。先に送信するか閉じてください。
+tutor-needs-update = 名前でエージェントに質問するには Tilefold 0.1.72 以降が必要です。
+tutor-not-allowed = 設定 → タイルで、クイズがエージェントに質問することを許可してください。
+tutor-helper-busy = チューターは作業中です。少ししてからもう一度お試しください。
+tutor-helper-typing = チューターのタブで入力中です。終わってからもう一度お試しください。
+tutor-helper-not-started = チューターが起動しませんでした。「クイズ: チューターを表示」でタブを確認してください。
+tutor-failed = チューターは今は回答できませんでした。後でもう一度お試しください。
+ai-language = 日本語
+
+# Saved tutor conversations.
+setting-tutor-save = 質問と回答を保存
+setting-tutor-save-on = する（クイズの問題ごと）
+setting-tutor-save-off = しない（次へ進むまで）
+tutor-clear = 消去
+tutor-restore = 元に戻す
+tutor-clear-all = すべて消去
+tutor-restore-all = 元に戻す
+tutor-review = あなたの質問
+tutor-review-title = あなたの質問 · { $quiz }
+tutor-review-question = 問題 { $n }: { $question }
+tutor-review-empty = このクイズに保存された質問はありません。
+tutor-review-back = 戻る
+
+# Looking back at answered questions.
+quiz-previous = 前の問題
+quiz-forward = 次の問題
+quiz-current = 元の問題に戻る
+quiz-looking-back = 振り返り · { $n } / { $total }
+quiz-past-unknown = 正解に印が付いています。あなたの選択は保存されていませんでした。

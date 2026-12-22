@@ -62,3 +62,57 @@ page-float = Faire flotter au-dessus des volets
 setting-show-on = Afficher sur
 setting-show-on-tab = L’onglet où il a été ouvert
 setting-show-on-all = Tous les onglets
+
+# The tutor: asking about a question.
+cmd-show-tutor = Quiz : Afficher le tuteur
+cmd-tutor-answer = Quiz : Rendre la réponse du tuteur (pour les agents IA)
+setting-tutor = Qui répond à vos questions
+setting-tutor-auto = Claude avec votre clé Anthropic, sinon votre agent tuteur
+setting-tutor-agent = Toujours votre agent tuteur
+setting-tutor-off = Personne (pas de zone de question)
+setting-tutor-agent-pick = Votre agent tuteur
+tutor-label = Poser une question sur celle-ci
+tutor-placeholder = Posez une question à son sujet…
+tutor-placeholder-named = Posez une question, ou @nom pour demander à l’un de vos agents…
+tutor-send = Demander
+tutor-hint-before = Seulement des indices tant que vous n’avez pas répondu.
+tutor-asking = { $who } est interrogé…
+tutor-waiting = En attente de { $who }…
+tutor-card = La question est sur la carte de question de Tilefold : appuyez sur Retour là-bas pour l’envoyer à { $who }.
+tutor-from = { $who } répond :
+tutor-claude = Claude
+tutor-tutor = Votre tuteur
+tutor-about = une question du Quiz
+tutor-not-sent = Non envoyée.
+tutor-no-key = Ajoutez votre clé Anthropic dans Réglages → IA, ou choisissez votre agent tuteur dans les réglages du Quiz.
+tutor-no-agent = Aucun agent ici ne s’appelle « { $name } ».
+tutor-ambiguous = Plusieurs agents s’appellent « { $name } ». Renommez-en un, puis redemandez.
+tutor-busy = La carte de question de Tilefold est déjà ouverte : envoyez-la ou fermez-la d’abord.
+tutor-needs-update = Demander à un agent par son nom nécessite Tilefold 0.1.72 ou plus récent.
+tutor-not-allowed = Autorisez le Quiz à interroger les agents dans Réglages → Tiles.
+tutor-helper-busy = Votre tuteur est occupé. Réessayez dans un instant.
+tutor-helper-typing = Vous écrivez dans l’onglet de votre tuteur. Réessayez quand vous aurez fini.
+tutor-helper-not-started = Votre tuteur n’a pas démarré. Lancez « Quiz : Afficher le tuteur » pour voir son onglet.
+tutor-failed = Le tuteur n’a pas pu répondre pour l’instant. Réessayez plus tard.
+ai-language = français
+
+# Saved tutor conversations.
+setting-tutor-save = Garder vos questions et les réponses
+setting-tutor-save-on = Oui, avec chaque question du quiz
+setting-tutor-save-off = Non, seulement jusqu’à la suivante
+tutor-clear = Effacer
+tutor-restore = Rétablir
+tutor-clear-all = Tout effacer
+tutor-restore-all = Rétablir
+tutor-review = Vos questions
+tutor-review-title = Vos questions · { $quiz }
+tutor-review-question = Question { $n } : { $question }
+tutor-review-empty = Aucune question enregistrée pour ce quiz.
+tutor-review-back = Retour
+
+# Looking back at answered questions.
+quiz-previous = Question précédente
+quiz-forward = Question suivante
+quiz-current = Revenir où j’en étais
+quiz-looking-back = Retour en arrière · { $n } sur { $total }
+quiz-past-unknown = La bonne réponse est marquée. Votre choix n’a pas été enregistré.

@@ -62,3 +62,57 @@ page-float = Flutuar sobre os painéis
 setting-show-on = Mostrar em
 setting-show-on-tab = A aba onde foi aberto
 setting-show-on-all = Todas as abas
+
+# The tutor: asking about a question.
+cmd-show-tutor = Quiz: Mostrar o tutor
+cmd-tutor-answer = Quiz: Devolver a resposta do tutor (para agentes de IA)
+setting-tutor = Quem responde às suas perguntas
+setting-tutor-auto = Claude com sua chave da Anthropic; senão, seu agente tutor
+setting-tutor-agent = Sempre seu agente tutor
+setting-tutor-off = Ninguém (sem caixa de pergunta)
+setting-tutor-agent-pick = Seu agente tutor
+tutor-label = Perguntar sobre esta questão
+tutor-placeholder = Faça uma pergunta sobre ela…
+tutor-placeholder-named = Faça uma pergunta, ou @nome para perguntar a um dos seus agentes…
+tutor-send = Perguntar
+tutor-hint-before = Só dicas até você responder.
+tutor-asking = Perguntando a { $who }…
+tutor-waiting = Aguardando { $who }…
+tutor-card = A pergunta está no cartão de pergunta do Tilefold: pressione Return lá para enviá-la a { $who }.
+tutor-from = { $who } diz:
+tutor-claude = Claude
+tutor-tutor = Seu tutor
+tutor-about = uma questão do Quiz
+tutor-not-sent = Não enviada.
+tutor-no-key = Adicione sua chave da Anthropic em Configurações → IA, ou escolha seu agente tutor nas configurações do Quiz.
+tutor-no-agent = Nenhum agente aqui se chama “{ $name }”.
+tutor-ambiguous = Mais de um agente se chama “{ $name }”. Renomeie um e pergunte de novo.
+tutor-busy = O cartão de pergunta do Tilefold já está aberto: envie ou feche-o primeiro.
+tutor-needs-update = Perguntar a um agente pelo nome precisa do Tilefold 0.1.72 ou mais recente.
+tutor-not-allowed = Permita que o Quiz pergunte aos agentes em Configurações → Tiles.
+tutor-helper-busy = Seu tutor está ocupado. Tente de novo em instantes.
+tutor-helper-typing = Você está digitando na aba do seu tutor. Tente de novo quando terminar.
+tutor-helper-not-started = Seu tutor não iniciou. Execute “Quiz: Mostrar o tutor” para ver a aba dele.
+tutor-failed = O tutor não conseguiu responder agora. Tente mais tarde.
+ai-language = português
+
+# Saved tutor conversations.
+setting-tutor-save = Guardar suas perguntas e respostas
+setting-tutor-save-on = Sim, com cada questão do quiz
+setting-tutor-save-off = Não, só até você seguir
+tutor-clear = Limpar
+tutor-restore = Recuperar
+tutor-clear-all = Limpar tudo
+tutor-restore-all = Recuperar
+tutor-review = Suas perguntas
+tutor-review-title = Suas perguntas · { $quiz }
+tutor-review-question = Questão { $n }: { $question }
+tutor-review-empty = Nenhuma pergunta salva para este quiz.
+tutor-review-back = Voltar
+
+# Looking back at answered questions.
+quiz-previous = Questão anterior
+quiz-forward = Próxima questão
+quiz-current = Voltar para onde eu estava
+quiz-looking-back = Revendo · { $n } de { $total }
+quiz-past-unknown = A resposta certa está marcada. Sua escolha não foi salva.

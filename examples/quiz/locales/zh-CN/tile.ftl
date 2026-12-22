@@ -62,3 +62,57 @@ page-float = 浮动在窗格上方
 setting-show-on = 显示于
 setting-show-on-tab = 打开它的标签页
 setting-show-on-all = 所有标签页
+
+# The tutor: asking about a question.
+cmd-show-tutor = 测验：显示导师
+cmd-tutor-answer = 测验：交回导师的回答（供 AI 智能体使用）
+setting-tutor = 谁来回答你的问题
+setting-tutor-auto = 有 Anthropic 密钥时用 Claude，否则用你的导师智能体
+setting-tutor-agent = 始终用你的导师智能体
+setting-tutor-off = 不回答（不显示提问框）
+setting-tutor-agent-pick = 你的导师智能体
+tutor-label = 就这道题提问
+tutor-placeholder = 就这道题提个问题…
+tutor-placeholder-named = 提个问题，或用 @名称 问你的某个智能体…
+tutor-send = 提问
+tutor-hint-before = 作答之前只给提示。
+tutor-asking = 正在问 { $who }…
+tutor-waiting = 正在等待 { $who }…
+tutor-card = 问题在 Tilefold 的提问卡片上：在那里按 Return 发给 { $who }。
+tutor-from = { $who } 说：
+tutor-claude = Claude
+tutor-tutor = 你的导师
+tutor-about = 测验中的一道题
+tutor-not-sent = 未发送。
+tutor-no-key = 请在设置 → AI 中添加你的 Anthropic 密钥，或在测验设置中选择导师智能体。
+tutor-no-agent = 这里没有名为“{ $name }”的智能体。
+tutor-ambiguous = 有多个名为“{ $name }”的智能体。请先重命名其中一个，再提问。
+tutor-busy = Tilefold 的提问卡片已经打开：请先发送或关闭它。
+tutor-needs-update = 按名称向智能体提问需要 Tilefold 0.1.72 或更高版本。
+tutor-not-allowed = 请在设置 → 磁贴 中允许测验向智能体提问。
+tutor-helper-busy = 你的导师正忙，请稍后再试。
+tutor-helper-typing = 你正在导师的标签页中输入，完成后再试。
+tutor-helper-not-started = 你的导师没有启动。运行“测验：显示导师”查看它的标签页。
+tutor-failed = 导师暂时无法回答，请稍后再试。
+ai-language = 简体中文
+
+# Saved tutor conversations.
+setting-tutor-save = 保存你的提问和回答
+setting-tutor-save-on = 是，随每道测验题保存
+setting-tutor-save-off = 否，只保留到下一题
+tutor-clear = 清除
+tutor-restore = 恢复
+tutor-clear-all = 全部清除
+tutor-restore-all = 恢复
+tutor-review = 你的提问
+tutor-review-title = 你的提问 · { $quiz }
+tutor-review-question = 第 { $n } 题：{ $question }
+tutor-review-empty = 这个测验没有保存的提问。
+tutor-review-back = 返回
+
+# Looking back at answered questions.
+quiz-previous = 上一题
+quiz-forward = 下一题
+quiz-current = 回到我做到的题
+quiz-looking-back = 回看 · 第 { $n } / { $total } 题
+quiz-past-unknown = 已标出正确答案。你当时的选择没有保存。

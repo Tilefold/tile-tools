@@ -62,3 +62,57 @@ page-float = पेन के ऊपर तैराएँ
 setting-show-on = कहाँ दिखाएँ
 setting-show-on-tab = उस टैब पर जहाँ खोला गया
 setting-show-on-all = हर टैब पर
+
+# The tutor: asking about a question.
+cmd-show-tutor = क्विज़: ट्यूटर दिखाएँ
+cmd-tutor-answer = क्विज़: ट्यूटर का जवाब लौटाएँ (AI एजेंटों के लिए)
+setting-tutor = आपके सवालों का जवाब कौन दे
+setting-tutor-auto = आपकी Anthropic कुंजी के साथ Claude, नहीं तो आपका ट्यूटर एजेंट
+setting-tutor-agent = हमेशा आपका ट्यूटर एजेंट
+setting-tutor-off = कोई नहीं (पूछने का बॉक्स नहीं)
+setting-tutor-agent-pick = आपका ट्यूटर एजेंट
+tutor-label = इस सवाल के बारे में पूछें
+tutor-placeholder = इसके बारे में सवाल पूछें…
+tutor-placeholder-named = सवाल पूछें, या अपने किसी एजेंट से पूछने के लिए @नाम लिखें…
+tutor-send = पूछें
+tutor-hint-before = जवाब देने तक सिर्फ़ संकेत।
+tutor-asking = { $who } से पूछा जा रहा है…
+tutor-waiting = { $who } का इंतज़ार…
+tutor-card = सवाल Tilefold के सवाल कार्ड पर है: उसे { $who } को भेजने के लिए वहाँ Return दबाएँ।
+tutor-from = { $who } कहता है:
+tutor-claude = Claude
+tutor-tutor = आपका ट्यूटर
+tutor-about = क्विज़ का एक सवाल
+tutor-not-sent = नहीं भेजा गया।
+tutor-no-key = सेटिंग्स → AI में अपनी Anthropic कुंजी जोड़ें, या क्विज़ की सेटिंग्स में अपना ट्यूटर एजेंट चुनें।
+tutor-no-agent = यहाँ “{ $name }” नाम का कोई एजेंट नहीं है।
+tutor-ambiguous = “{ $name }” नाम के एक से ज़्यादा एजेंट हैं। किसी एक का नाम बदलें, फिर दोबारा पूछें।
+tutor-busy = Tilefold का सवाल कार्ड पहले से खुला है: पहले उसे भेजें या बंद करें।
+tutor-needs-update = किसी एजेंट से नाम से पूछने के लिए Tilefold 0.1.72 या नया चाहिए।
+tutor-not-allowed = सेटिंग्स → टाइल्स में क्विज़ को एजेंटों से पूछने दें।
+tutor-helper-busy = आपका ट्यूटर व्यस्त है। थोड़ी देर में फिर कोशिश करें।
+tutor-helper-typing = आप अपने ट्यूटर के टैब में लिख रहे हैं। पूरा होने पर फिर कोशिश करें।
+tutor-helper-not-started = आपका ट्यूटर शुरू नहीं हुआ। उसका टैब देखने के लिए “क्विज़: ट्यूटर दिखाएँ” चलाएँ।
+tutor-failed = ट्यूटर अभी जवाब नहीं दे सका। बाद में फिर कोशिश करें।
+ai-language = हिन्दी
+
+# Saved tutor conversations.
+setting-tutor-save = अपने सवाल और जवाब रखें
+setting-tutor-save-on = हाँ, क्विज़ के हर सवाल के साथ
+setting-tutor-save-off = नहीं, सिर्फ़ आगे बढ़ने तक
+tutor-clear = हटाएँ
+tutor-restore = वापस लाएँ
+tutor-clear-all = सब हटाएँ
+tutor-restore-all = वापस लाएँ
+tutor-review = आपके सवाल
+tutor-review-title = आपके सवाल · { $quiz }
+tutor-review-question = सवाल { $n }: { $question }
+tutor-review-empty = इस क्विज़ के लिए कोई सवाल सहेजा नहीं गया।
+tutor-review-back = वापस
+
+# Looking back at answered questions.
+quiz-previous = पिछला सवाल
+quiz-forward = अगला सवाल
+quiz-current = जहाँ था वहाँ लौटें
+quiz-looking-back = पीछे देख रहे हैं · { $total } में से { $n }
+quiz-past-unknown = सही जवाब पर निशान है। आपका चुना हुआ जवाब सहेजा नहीं गया था।

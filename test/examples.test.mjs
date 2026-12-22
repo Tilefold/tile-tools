@@ -27,6 +27,8 @@
  *   code (no src/, no main.js) is checked as a look tile instead: its
  *   tile.json, its strings, and looks Tilefold reads with nothing left out;
  *   later the same day, each live look's script is a fresh build too.
+ * Modified 2026-12-21 (Quiz tutor): a permission may have three parts
+ *   (agent.ask.to).
  *
  * Last updated by: Tilefold
  */
@@ -245,11 +247,12 @@ describe("examples", () => {
       // An icon, when named, is one Tilefold draws for tiles.
       if ("icon" in manifest) expect(TILE_ICONS).toContain(manifest.icon);
       // Permissions, when asked for, each come with the reason shown to the user:
-      // window/sound/ai ones, `page`, `browser`, or `net:` / `script:` with a public host.
+      // window/sound/ai ones (agent.ask.to has three parts), `page`, `browser`, or
+      // `net:` / `script:` with a public host.
       for (const p of manifest.permissions ?? []) {
         const [[name, reason]] = Object.entries(p);
         expect(name).toMatch(
-          /^(?:[a-z]+\.[a-z]+|page|browser|(?:net|script):(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+)$/,
+          /^(?:[a-z]+\.[a-z]+(?:\.[a-z]+)?|page|browser|(?:net|script):(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+)$/,
         );
         expect(reason.length).toBeGreaterThan(10);
       }
