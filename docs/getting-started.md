@@ -123,6 +123,8 @@ Run `npx @tilefold/tile-tools build --check` in CI to make sure the `main.js` yo
 
 A tile is its folder: `tile.json`, `main.js` and `locales/`. Share it as a Git repository or a zip; others copy it into their tiles folder, click **Reload tiles** and **Allow**. Commit the built `main.js`, so people can read exactly the code they allow. There is no Gallery or signing yet.
 
+Before you share it, run `npx @tilefold/tile-tools check`. It looks for what Tilefold warns people about: scrambled code, a key left in the files, risky permissions and more. People you share it with can run `npx @tilefold/tile-tools install path/to/tile`, which checks the tile and then puts it in their tiles folder. Tilefold makes the same check before it asks them to allow the tile, and again for every new version; one that brings a new danger has to be allowed again.
+
 ## Rules worth remembering
 
 - **Register first, the same way every time.** Tilefold checks a tile in a dry run and the live run must register the same things.

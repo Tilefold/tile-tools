@@ -21,3 +21,6 @@ This is the public, MIT-licensed repository of `@tilefold/tile-tools` (the
 - Formatting: Prettier with `.prettierrc.json` (print width 100).
 - `lib/rules.mjs` mirrors the checks Tilefold's loader makes; change both
   together (the Tilefold app's tests compare them).
+- `lib/safety.mjs` has a twin in the Tilefold app too. Both run
+  `test/safety-corpus.json`: change the rules, the corpus and
+  `SAFETY_RULES_VERSION` in both together.

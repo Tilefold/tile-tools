@@ -285,7 +285,7 @@ function buildAsk({ text, language, mode, uiLanguage, fast, rules = "", translat
     model: fast ? "fast" : "default"
   };
 }
-var UNSAFE = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F‪-‮⁦-⁩﻿]/g;
+var UNSAFE = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u202a-\u202e\u2066-\u2069﻿]/g;
 var clean = (s) => typeof s === "string" ? s.replace(UNSAFE, "") : "";
 var line = (s, max) => {
   const t = clean(s).replace(/\s+/g, " ").trim();

@@ -2,7 +2,7 @@
 
 Everything you need to write Tilefold tiles: the `tilefold-tile` bundler, types for the `tf` API, complete documentation and example tiles to start from.
 
-![Node](https://img.shields.io/badge/node-%E2%89%A522-339933) ![esbuild](https://img.shields.io/badge/esbuild-0.28-ffcf00) ![Tests](https://img.shields.io/badge/vitest-2597%20passing-6e9f18) ![Examples](https://img.shields.io/badge/examples-27-8b6cff) ![Locales](https://img.shields.io/badge/example%20locales-12-4c8bf5) ![License](https://img.shields.io/badge/license-MIT-blue) ![npm](https://img.shields.io/badge/npm-%40tilefold%2Ftile--tools-CB3837)
+![Node](https://img.shields.io/badge/node-%E2%89%A522-339933) ![esbuild](https://img.shields.io/badge/esbuild-0.28-ffcf00) ![Tests](https://img.shields.io/badge/vitest-2645%20passing-6e9f18) ![Examples](https://img.shields.io/badge/examples-27-8b6cff) ![Locales](https://img.shields.io/badge/example%20locales-12-4c8bf5) ![License](https://img.shields.io/badge/license-MIT-blue) ![npm](https://img.shields.io/badge/npm-%40tilefold%2Ftile--tools-CB3837)
 
 ## Contents
 
@@ -143,11 +143,33 @@ The rules that matter most: register commands, settings and listeners at the top
 | `build --entry lib/start.ts` | A different entry file, relative to the tile folder |
 | `tilefold-tile validate [folder]` | Checks an existing `main.js` (hand-written or built) against Tilefold's rules, and the tile's Agent Room looks: what Tilefold will read, accept and leave out. A tile with looks and no code needs no `main.js` |
 | `tilefold-tile preview [folder] [--out file.html]` | Writes a page showing the tile's Agent Room looks and colors (`room-preview.html` by default). It holds no script and loads nothing |
+| `tilefold-tile check [folder]` | Looks for safety problems without running the tile, and says the file and line of each. Exits 1 on a dangerous finding |
+| `check --strict`, `check --json` | Fails on cautions too; prints one JSON report. For CI |
+| `tilefold-tile install [folder]` | Checks the tile first, then copies it into Tilefold's tiles folder. A tile with a dangerous finding is not installed |
+| `install --accept-risks`, `install --to <folder>` | Installs despite a dangerous finding; uses another tiles folder |
 | `tilefold-tile help`, `--version` | Usage and version |
 
 Exit codes: 0 success, 1 a build or check failed, 2 bad arguments.
 
 The build picks the entry (the first of `src/main.ts`, `src/main.js`, `src/main.mjs`, `src/index.ts`, `src/index.js`, `src/index.mjs`, unless `--entry` names one), bundles it as one ES module for the browser, keeps the entry's opening comment (your copyright notice) on top, and checks the result the way Tilefold does: at most 2 MiB, exactly one `export default`, no other `import` or `export`. Errors name the file, line and column. A tile with a `page-src/` folder also gets its page's code bundled into one script, `page/main.js`.
+
+## Checking a tile before you install it
+
+Got a tile from someone else? Check it, or let `install` check it for you:
+
+```sh
+npx @tilefold/tile-tools check path/to/tile
+npx @tilefold/tile-tools install path/to/tile
+```
+
+| Level | What it means |
+|---|---|
+| Error (dangerous) | Hidden or scrambled code, code that is unpacked and run, attempts to get inside Tilefold, private files such as keys, commands that could harm the computer, words meant to trick an AI agent, a program in the folder, a service often used to collect stolen data, or permissions to read what you and your agents write and also send data out |
+| Warning (worth a look) | Code run from text or loaded from a website, a key left in the files, links (never followed or installed), files that could not be checked, or permissions to see folders, panes or agent answers and also send data out |
+
+`install` checks the very copy it installs, leaves out hidden files and `node_modules`, and keeps an older copy of the tile in a hidden folder. Tilefold then checks the tile again itself and asks you before it runs.
+
+The check reads text. It can miss things, and a finding can be harmless: a clean result doesn't prove that a tile is safe. If your own tile gets a finding, change what causes it or explain it in the tile's README.
 
 ## Tile layout
 
@@ -237,13 +259,14 @@ MIT. Tile Tools, its documentation and its examples are open source so tile auth
 
 ## Test cases (TCs)
 
-Run with `npm test` (2597 tests in 140 files, all passing on 2026-12-21).
+Run with `npm test` (2645 tests in 141 files, all passing on 2026-12-24).
 
 | Area | Covers |
 |---|---|
 | Rules | One default export, named exports and imports refused, size limit |
 | Bundling | Entry choice, local imports, npm packages, TypeScript, tree-shaking, the notice on top, export rewriting, errors with their place, minify, page scripts |
 | Commands and CLI | build, `--watch`, `--check`, validate, preview, help, version, bad arguments and exit codes |
+| Safety check and install | Every rule, with harmless look-alikes; hidden characters, scrambled and packed code; nothing quoted from a file; hostile files checked quickly; the examples free of danger; links, programs and size limits; `check --strict` and `--json`; `install` refusing danger, bad ids and another tile's folder, keeping the older copy |
 | Room looks | Looks and their permission in `tile.json`, each needing the other; live looks and their permission, held with nothing else but `room.template`, scripts' shape, size and fallbacks, built from `room-src/`; ids, titles and paths inside `room/`; what is read from `room/` (JSON and SVG only, never through a link, size, count and depth limits); templates, palettes, pieces and poses; what Tilefold leaves out of a picture (scripts, text, links, handlers, styles, foreign colors); doctypes, entities and missing view boxes refused; a preview page with no script, nothing loaded, pictures only as images and every text escaped; `preview` never writing inside `room/` |
 | Examples | The checks every example shares, plus each example's own behavior, against the fake host (listed under Example tiles below) |
 | Room relay | Rooms, codes and names; joining in any case; messages to the others only; full rooms, wrong apps, unknown codes and malformed frames; one room per connection; seats freed on leave and close; the frame allowance and size limit; rooms expiring after a day unused; `authorize` and the token in the address; an activity log without names, codes or messages; WebSocket frames at every length, the RFC 6455 handshake, split messages, unmasked frames refused, the heartbeat closing silent clients, wrong paths and origins turned away, `/health`; the command's options; and a whole Gomoku game between two boards over a real relay, one board leaving and coming back mid-game |
@@ -346,4 +369,4 @@ Each example also covers:
 
 Copyright (c) 2026 Tilefold
 All rights reserved.
-Last updated: 2026-12-21 by Tilefold
+Last updated: 2026-12-24 by Tilefold

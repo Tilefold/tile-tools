@@ -451,7 +451,7 @@ function pinView(folder) {
 }
 function usable(folder) {
   return typeof folder === "string" && folder.startsWith("/") && folder.length <= MAX_PATH && // No control characters (and no bidirectional overrides) in a path to show.
-  !/[\u0000-\u001f\u007f‪-‮⁦-⁩]/.test(folder);
+  !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(folder);
 }
 function restoreView(saved) {
   if (!saved || typeof saved !== "object" || saved.mode !== "pinned") return followView();

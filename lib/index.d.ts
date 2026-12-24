@@ -202,6 +202,65 @@ export declare function checkLooks(root: string): LooksResult;
 /** A preview page that runs nothing and loads nothing. */
 export declare function previewLooks(result: LooksResult, tileName: string): string;
 
+/** One thing the safety check found; it never quotes the file. */
+export interface SafetyFinding {
+  rule: string;
+  severity: "danger" | "caution";
+  file?: string;
+  line?: number;
+  /** A host, for findings about one. */
+  detail?: string;
+}
+/** What the safety check found, worst first. */
+export interface SafetyReport {
+  level: "danger" | "caution" | "clear";
+  findings: SafetyFinding[];
+}
+/** A tile's texts by path, and the paths of what wasn't read. */
+export interface SafetyInput {
+  files: Record<string, string>;
+  links?: string[];
+  programs?: string[];
+  unchecked?: string[];
+}
+/** Raised whenever a safety rule changes. */
+export declare const SAFETY_RULES_VERSION: number;
+export declare const SAFETY_SEVERITIES: readonly ["danger", "caution"];
+/** What each rule means, in English. */
+export declare const SAFETY_TEXT: Readonly<Record<string, string>>;
+/** How much of a tile's folder the check reads. */
+export declare const SAFETY_LIMITS: Readonly<{
+  entries: number;
+  depth: number;
+  fileBytes: number;
+  totalBytes: number;
+}>;
+/** Applies the safety rules to a tile's texts. Nothing is run. */
+export declare function checkSafety(input: SafetyInput): SafetyReport;
+/** One finding as an English line. */
+export declare function safetyLine(finding: SafetyFinding): string;
+/** Reads a tile's folder for `checkSafety`; links are never followed. */
+export declare function readForSafety(root: string): Required<SafetyInput>;
+/** Reads and checks the tile in `root`. */
+export declare function checkTileFolder(root: string): SafetyReport;
+/** `check`: says what the safety check found. Returns an exit code. */
+export declare function check(options?: {
+  folder?: string;
+  strict?: boolean;
+  json?: boolean;
+  log?: Logger;
+}): number;
+/** Where Tilefold keeps the user's tiles. */
+export declare function tilesFolder(): string;
+/** `install`: checks a tile, then copies it into the tiles folder. Returns an exit code. */
+export declare function install(options?: {
+  folder?: string;
+  to?: string;
+  acceptRisks?: boolean;
+  log?: Logger;
+  now?: () => number;
+}): number;
+
 /** Runs the CLI with the arguments after the program name. Resolves to an exit code. */
 export declare function run(
   argv: string[],
